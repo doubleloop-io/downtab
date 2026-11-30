@@ -12,6 +12,7 @@ final class KeyboardInput {
     private let modifierRelease = ModifierReleaseTap()
     private let switcherKeys = SwitcherKeyTap()
     private let hotKeyPresses = HotKeyPressHandler()
+    private let releaseFallback = NeededTask<Set<ShortcutModifier>>()
     /// The combinations held on the keyboard: each shortcut, plus ⇧ for the reverse. Indexed by Carbon hot key id.
     private var registrations: [Shortcut] = []
     /// The last shortcuts registered, whether or not macOS accepted them.
@@ -46,6 +47,18 @@ final class KeyboardInput {
     /// and so do the repeats of a held shortcut key.
     func captureSwitcherKeys(_ isOpen: Bool) {
         switcherKeys.setCapturing(isOpen)
+    }
+
+    /// Polls for a release of `modifier` the tap may miss; nil stops polling. Reports through `onEvent`.
+    func watchRelease(of modifier: Set<ShortcutModifier>?) {
+        releaseFallback.update(modifier) { [weak self] modifier in
+            let fallback = ModifierReleaseFallback { modifier.isSubset(of: ModifierReleaseTap.heldModifiers) }
+            guard (try? await fallback.waitForRelease()) != nil else { return }
+            // The tap's release may have closed the Switcher while this check was resuming.
+            guard !Task.isCancelled, let self else { return }
+            logger.info("modifier release confirmed by fallback check")
+            onEvent(.modifiersChanged(held: ModifierReleaseTap.heldModifiers))
+        }
     }
 
     /// A shortcut key the Carbon hot keys do not hold reaches the Switcher here, such as ⌥` opened with ⌥Tab

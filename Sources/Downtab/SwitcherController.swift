@@ -1,16 +1,13 @@
 import AppKit
 import BackgroundAdapters
 import SwitcherCore
-import os
 
 final class SwitcherController {
     private var switcher = Switcher()
     private let tracker = DesktopTracker()
     private let panel = SwitcherPanel()
     private let focuser = WindowFocuser()
-    private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "keyboard")
-    private var missedReleaseCheck: Task<Void, Never>?
-    private var showDelay: Task<Void, Never>?
+    private let showDelay = NeededTask<Duration>()
     /// Chosen at opening: moving the selection never moves the Switcher to another display.
     private var screen: NSScreen?
     private(set) lazy var keyboard = KeyboardInput { [weak self] event in self?.handle(event) }
@@ -28,11 +25,7 @@ final class SwitcherController {
         let desktop = tracker.snapshot(freshWindowOrder: mayOpen(previous, event))
         let effect = switcher.handle(event, desktop: desktop)
         if switcher.state != previous {
-            let pointerFrames = render(after: previous)
-            keyboard.captureSwitcherKeys(switcher.state != .closed)
-            pointer.switcherChanged(frames: pointerFrames)
-            updateMissedReleaseCheck()
-            updateShowDelay()
+            apply(switcher.state.needs, frames: render(after: previous))
         }
         if let effect {
             Task { [focuser] in await focuser.perform(effect) }
@@ -46,7 +39,7 @@ final class SwitcherController {
         return true
     }
 
-    /// Returns where the pointer reaches the Switcher: nil while it does not show.
+    /// Returns the frames of the Switcher and its Window list: nil while closed.
     private func render(after previous: SwitcherState) -> [NSRect]? {
         switch switcher.state {
         case .closed:
@@ -57,43 +50,19 @@ final class SwitcherController {
             if previous == .closed {
                 screen = SwitcherScreen.forOpening(frontmostApp: displayed.frontmostApp)
             }
-            let frames = panel.show(displayed, on: screen, icon: tracker.icon(for:))
-            return displayed.isVisible ? frames : nil
+            return panel.show(displayed, on: screen, icon: tracker.icon(for:))
         }
     }
 
-    private func updateShowDelay() {
-        switch switcher.state {
-        case .closed:
-            showDelay?.cancel()
-            showDelay = nil
-        case .open:
-            guard showDelay == nil else { return }
-            showDelay = Task { [weak self] in
-                guard (try? await Task.sleep(for: Switcher.showDelay)) != nil else { return }
-                // Closing may have cancelled this delay while it was resuming.
-                guard !Task.isCancelled, let self else { return }
-                handle(.showDelayElapsed)
-            }
+    private func apply(_ needs: SwitcherNeeds, frames: [NSRect]?) {
+        keyboard.captureSwitcherKeys(needs.capturesKeys)
+        pointer.switcherChanged(frames: needs.tracksPointer ? frames : nil)
+        showDelay.update(needs.showDelay) { [weak self] delay in
+            guard (try? await Task.sleep(for: delay)) != nil else { return }
+            // Closing may have cancelled this delay while it was resuming.
+            guard !Task.isCancelled else { return }
+            self?.handle(.showDelayElapsed)
         }
-    }
-
-    private func updateMissedReleaseCheck() {
-        switch switcher.state {
-        case .closed:
-            missedReleaseCheck?.cancel()
-            missedReleaseCheck = nil
-        case .open(let displayed):
-            guard missedReleaseCheck == nil else { return }
-            let modifier = displayed.modifier
-            let fallback = ModifierReleaseFallback { modifier.isSubset(of: ModifierReleaseTap.heldModifiers) }
-            missedReleaseCheck = Task { [weak self] in
-                guard (try? await fallback.waitForRelease()) != nil else { return }
-                // The tap's release may have closed the Switcher while this check was resuming.
-                guard !Task.isCancelled, let self else { return }
-                logger.info("modifier release confirmed by fallback check")
-                handle(.modifiersChanged(held: ModifierReleaseTap.heldModifiers))
-            }
-        }
+        keyboard.watchRelease(of: needs.releaseFallback)
     }
 }
