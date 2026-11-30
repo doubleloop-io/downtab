@@ -13,6 +13,9 @@ public final class ModifierReleaseTap {
     fileprivate final class Relay: Sendable {
         let onChange: @MainActor @Sendable (Set<ShortcutModifier>) -> Void
         let port = Mutex<CFMachPort?>(nil)
+        /// macOS may report the simulated disable to the tap as one by user input (seen on macOS 27.2):
+        /// re-enabling then would undo the simulation.
+        let isDisabledBySimulation = Mutex(false)
         let logger = Logger(subsystem: "io.doubleloop.downtab", category: "keyboard")
 
         init(onChange: @escaping @MainActor @Sendable (Set<ShortcutModifier>) -> Void) {
@@ -21,6 +24,7 @@ public final class ModifierReleaseTap {
 
         /// The system disables a tap it deems slow; re-enabling from the tap thread needs no main-actor hop.
         func reenable(disabledBy reason: String) {
+            guard !isDisabledBySimulation.withLock({ $0 }) else { return }
             logger.info("modifier release tap disabled by \(reason, privacy: .public)")
             let reenabled = port.withLock { port in
                 guard let port else { return false }
@@ -30,8 +34,9 @@ public final class ModifierReleaseTap {
             if reenabled { logger.info("modifier release tap re-enabled") }
         }
 
-        /// Left disabled on purpose: macOS sends no disable event for it, so only the fallback check confirms.
+        /// Left disabled on purpose, until the app quits: only the fallback check confirms.
         func simulateDisable() {
+            isDisabledBySimulation.withLock { $0 = true }
             port.withLock { port in
                 guard let port else { return }
                 CGEvent.tapEnable(tap: port, enable: false)
