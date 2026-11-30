@@ -19,6 +19,22 @@ public enum SwitcherEvent: Equatable, Sendable {
     case pointer(PointerEvent)
 }
 
+extension SwitcherEvent {
+    /// A key pressed on the Switcher with the modifiers held at that moment. Esc, Return, keypad Enter and the
+    /// arrows act whatever the modifiers; any other key is a press the Switcher matches against the shortcuts.
+    public static func keyDown(keyCode: Int, modifiers: Set<ShortcutModifier>) -> SwitcherEvent {
+        switch keyCode {
+        case KeyCode.escape: .escapePressed
+        case KeyCode.return, KeyCode.keypadEnter: .enterPressed
+        case KeyCode.downArrow: .downPressed
+        case KeyCode.upArrow: .upPressed
+        case KeyCode.leftArrow: .leftPressed
+        case KeyCode.rightArrow: .rightPressed
+        default: .keyPressed(Shortcut(keyCode: keyCode, modifiers: modifiers))
+        }
+    }
+}
+
 /// What closing the Switcher asks the app to do.
 public enum FinalEffect: Equatable, Sendable {
     /// Cancel: focus stays where it was.

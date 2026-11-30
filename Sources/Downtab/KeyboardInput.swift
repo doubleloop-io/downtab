@@ -16,9 +16,8 @@ final class KeyboardInput {
     private let switcherKeys = SwitcherKeyTap()
     private let hotKeyPresses = HotKeyPressHandler()
     private let releaseFallback = NeededTask<Set<ShortcutModifier>>()
-    /// The combinations held on the keyboard: each shortcut, plus ⇧ for the reverse. Indexed by Carbon hot key id.
-    private var registrations: [Shortcut] = []
-    /// The last shortcuts registered, whether or not macOS accepted them.
+    /// The last shortcuts registered, whether or not macOS accepted them. A Carbon hot key id is the position of
+    /// its combination in `shortcuts.combinations`.
     private(set) var shortcuts = Shortcuts.defaults
     private var shortcutRefs: [EventHotKeyRef?] = []
     private var keyMonitor: Any?
@@ -33,7 +32,9 @@ final class KeyboardInput {
         // A local monitor sees keys sent to any of Downtab's windows: the Preferences need theirs.
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, event.window is any SwitcherKeyWindow else { return event }
-            onEvent(Self.switcherEvent(for: event))
+            // A shortcut key the Carbon hot keys do not hold reaches the Switcher here, such as ⌥` opened with
+            // ⌥Tab while the Window shortcut is ⌃`.
+            onEvent(.keyDown(keyCode: Int(event.keyCode), modifiers: ShortcutModifier.held(in: event.modifierFlags)))
             return nil
         }
     }
@@ -64,24 +65,10 @@ final class KeyboardInput {
         }
     }
 
-    /// A shortcut key the Carbon hot keys do not hold reaches the Switcher here, such as ⌥` opened with ⌥Tab
-    /// while the Window shortcut is ⌃`.
-    private static func switcherEvent(for event: NSEvent) -> SwitcherEvent {
-        switch Int(event.keyCode) {
-        case kVK_Escape: .escapePressed
-        case kVK_Return, kVK_ANSI_KeypadEnter: .enterPressed
-        case kVK_DownArrow: .downPressed
-        case kVK_UpArrow: .upPressed
-        case kVK_LeftArrow: .leftPressed
-        case kVK_RightArrow: .rightPressed
-        case let keyCode:
-            .keyPressed(Shortcut(keyCode: keyCode, modifiers: ShortcutModifier.held(in: event.modifierFlags)))
-        }
-    }
-
     private func shortcutPressed(id: UInt32) {
-        guard registrations.indices.contains(Int(id)) else { return }
-        onEvent(.keyPressed(registrations[Int(id)]))
+        let combinations = shortcuts.combinations
+        guard combinations.indices.contains(Int(id)) else { return }
+        onEvent(.keyPressed(combinations[Int(id)]))
         // The tap may report a quick release before Carbon delivers the press, while the Switcher was still closed.
         onEvent(.modifiersChanged(held: ModifierReleaseTap.heldModifiers))
     }
@@ -93,9 +80,8 @@ final class KeyboardInput {
         suspendShortcuts()
         self.shortcuts = shortcuts
         switcherKeys.setShortcuts(shortcuts)
-        registrations = [shortcuts.app, shortcuts.app.withShift, shortcuts.window, shortcuts.window.withShift]
         var refused: Set<Shortcut> = []
-        shortcutRefs = registrations.enumerated().map { index, combination in
+        shortcutRefs = shortcuts.combinations.enumerated().map { index, combination in
             let name = ShortcutLabel.text(for: combination)
             var ref: EventHotKeyRef?
             let status = RegisterEventHotKey(
