@@ -224,3 +224,52 @@ extension SwitcherEvent {
     static let shiftWindowShortcutPressed = SwitcherEvent.keyPressed(Shortcut.defaultWindow.withShift)
     static let modifierReleased = SwitcherEvent.modifiersChanged(held: [])
 }
+
+/// A use case played key by key with the default shortcuts. Each step returns the scenario after it, so a test
+/// reads as the keys pressed and can keep any step to look at what the user sees there.
+struct Scenario {
+    let desktop: DesktopSnapshot
+    private var switcher = Switcher()
+    /// What the last step asked of the app: nil unless that step closed the Switcher.
+    private(set) var effect: FinalEffect?
+
+    init(on desktop: DesktopSnapshot) {
+        self.desktop = desktop
+    }
+
+    /// The Modifier and the App shortcut key, pressed while closed: opens the Switcher.
+    func appShortcut() -> Scenario { after(.appShortcutPressed) }
+    /// The Modifier and the Window shortcut key: closed, opens the Frontmost app's Window list.
+    func windowShortcut() -> Scenario { after(.windowShortcutPressed) }
+    /// The App shortcut key again, the Modifier still held.
+    func tab() -> Scenario { after(.appShortcutPressed) }
+    func shiftTab() -> Scenario { after(.shiftAppShortcutPressed) }
+    func down() -> Scenario { after(.downPressed) }
+    func up() -> Scenario { after(.upPressed) }
+    func left() -> Scenario { after(.leftPressed) }
+    func right() -> Scenario { after(.rightPressed) }
+    func enter() -> Scenario { after(.enterPressed) }
+    func esc() -> Scenario { after(.escapePressed) }
+    /// The Modifier held for longer than the show delay.
+    func showDelayElapses() -> Scenario { after(.showDelayElapsed) }
+    /// The Modifier released.
+    func release() -> Scenario { after(.modifierReleased) }
+
+    private func after(_ event: SwitcherEvent) -> Scenario {
+        var next = self
+        next.effect = next.switcher.handle(event, desktop: desktop)
+        return next
+    }
+
+    var isOpen: Bool { switcher.state != .closed }
+    var isVisible: Bool { switcher.state.isVisible }
+    var appRow: [String]? { switcher.state.appRowNames }
+    var selected: String? { switcher.state.selectedName }
+    var level: SelectionLevel? {
+        guard case .open(let displayed) = switcher.state else { return nil }
+        return displayed.level
+    }
+    var windowList: [String]? { switcher.state.windowListTitles }
+    var selectedWindow: String? { switcher.state.selectedWindowTitle }
+    var needs: SwitcherNeeds { switcher.state.needs }
+}
