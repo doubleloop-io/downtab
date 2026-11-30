@@ -33,7 +33,7 @@ final class KeyboardInput {
         // A local monitor sees keys sent to any of Downtab's windows: the Preferences need theirs.
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, event.window is any SwitcherKeyWindow else { return event }
-            onEvent(Self.panelEvent(for: event))
+            onEvent(Self.switcherEvent(for: event))
             return nil
         }
     }
@@ -66,7 +66,7 @@ final class KeyboardInput {
 
     /// A shortcut key the Carbon hot keys do not hold reaches the Switcher here, such as ⌥` opened with ⌥Tab
     /// while the Window shortcut is ⌃`.
-    private static func panelEvent(for event: NSEvent) -> SwitcherEvent {
+    private static func switcherEvent(for event: NSEvent) -> SwitcherEvent {
         switch Int(event.keyCode) {
         case kVK_Escape: .escapePressed
         case kVK_Return, kVK_ANSI_KeypadEnter: .enterPressed

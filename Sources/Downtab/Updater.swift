@@ -15,7 +15,7 @@ final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
     private static let sparkleAlertPollInterval: Duration = .milliseconds(100)
 
     private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "update")
-    private let store = UpdateReminderStore()
+    private let reminderStore = UpdateReminderStore()
     private lazy var controller = SPUStandardUpdaterController(
         startingUpdater: false, updaterDelegate: self, userDriverDelegate: self)
     private var pending: (item: SUAppcastItem, install: () -> Void)?
@@ -27,7 +27,7 @@ final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
     func start(onPending: @escaping (String) -> Void) {
         self.onPending = onPending
         if let runningBuild = Self.runningBuild {
-            store.update { $0.launched(runningBuild: runningBuild) }
+            reminderStore.update { $0.launched(runningBuild: runningBuild) }
         }
         do {
             try controller.updater.start()
@@ -64,7 +64,7 @@ final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
         pending = (item, immediateInstallHandler)
         if let build = Int(item.versionString) {
             let now = Date.now
-            store.update { $0.signalled(build: build, at: now) }
+            reminderStore.update { $0.signalled(build: build, at: now) }
         } else {
             // `appcast.sh` publishes `CFBundleVersion`, a commit count: only a broken release gets here. Recording it as
             // build 0 would make the next launch forget the reminder, so the badge alone signals this Update.
@@ -127,9 +127,9 @@ final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
 
     private func remindIfDue() {
         let now = Date.now
-        guard pending != nil, store.load().isDue(at: now) else { return }
+        guard pending != nil, reminderStore.load().isDue(at: now) else { return }
         logger.notice("update pending for 7 days or more: showing the reminder")
-        store.update { $0.reminded(at: now) }
+        reminderStore.update { $0.reminded(at: now) }
         showWindow()
     }
 

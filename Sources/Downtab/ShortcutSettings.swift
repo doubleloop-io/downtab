@@ -19,7 +19,7 @@ final class ShortcutSettings {
         Shortcut(keyCode: kVK_ANSI_Q, modifiers: [.command, .control]),
     ]
 
-    private let store = SettingsStore()
+    private let settingsStore = SettingsStore()
     private let keyboard: KeyboardInput
     private let takeover: NativeShortcutTakeover
     private(set) var current: Shortcuts
@@ -32,7 +32,7 @@ final class ShortcutSettings {
     init(keyboard: KeyboardInput, takeover: NativeShortcutTakeover) {
         self.keyboard = keyboard
         self.takeover = takeover
-        current = store.shortcuts()
+        current = settingsStore.shortcuts()
     }
 
     /// A stored shortcut that fails to register stays stored: the Preferences show the failure.
@@ -73,7 +73,7 @@ final class ShortcutSettings {
         current = proposed
         failures = current.registrationFailures(refused: refused)
         takeOverNativeShortcuts()
-        store.save(current)
+        settingsStore.save(current)
         return .valid
     }
 
@@ -87,7 +87,7 @@ final class ShortcutSettings {
         current = .defaults
         failures = [:]
         takeOverNativeShortcuts()
-        store.save(current)
+        settingsStore.save(current)
         return [:]
     }
 

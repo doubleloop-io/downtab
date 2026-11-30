@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let takeover = NativeShortcutTakeover()
     private let terminationSignals = TerminationSignals()
     private lazy var shortcuts = ShortcutSettings(keyboard: switcher.keyboard, takeover: takeover)
-    private lazy var preferences = PreferencesWindow(settings: shortcuts)
+    private lazy var preferences = PreferencesWindow(shortcutSettings: shortcuts)
     private let permissionMissingItem = NSMenuItem(
         title: "Accessibility Permission Missing…", action: #selector(openPreferences), keyEquivalent: "")
     private let updater = Updater()
