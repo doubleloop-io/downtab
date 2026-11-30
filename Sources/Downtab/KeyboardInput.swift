@@ -4,6 +4,9 @@ import Carbon
 import SwitcherCore
 import os
 
+/// A window whose key presses belong to the Switcher: the local monitor turns them into Switcher events.
+protocol SwitcherKeyWindow: NSWindow {}
+
 final class KeyboardInput {
     private static let shortcutSignature = OSType(0x4454_4142)  // "DTAB"
 
@@ -29,7 +32,7 @@ final class KeyboardInput {
         hotKeyPresses.install { [weak self] id in self?.shortcutPressed(id: id) }
         // A local monitor sees keys sent to any of Downtab's windows: the Preferences need theirs.
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self, event.window is SwitcherPanel else { return event }
+            guard let self, event.window is any SwitcherKeyWindow else { return event }
             onEvent(Self.panelEvent(for: event))
             return nil
         }

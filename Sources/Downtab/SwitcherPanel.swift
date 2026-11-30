@@ -5,7 +5,7 @@ import SwitcherCore
 /// app keeps focus.
 /// Look and metrics follow prototype variant A, with long names fitted as in variant E
 /// (`docs/adr/assets/prototype-switcher.html`, `?names=below`).
-final class SwitcherPanel: PointerPanel {
+final class SwitcherPanel: PointerPanel, SwitcherKeyWindow {
     private let appRow = NSStackView()
     private let selectedName = NSTextField(labelWithString: "")
     private let windowList = WindowListPanel()
