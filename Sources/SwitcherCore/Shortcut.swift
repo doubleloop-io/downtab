@@ -55,6 +55,12 @@ public struct Shortcuts: Equatable, Sendable {
 
     public static let defaults = Shortcuts(app: .defaultApp, window: .defaultWindow)
 
+    /// Every combination that opens the Switcher or moves in it: each shortcut, then with ⇧ for the reverse.
+    /// The app registers them in this order, so a registered press is told apart by its position here.
+    public var combinations: [Shortcut] {
+        [app, app.withShift, window, window.withShift]
+    }
+
     public subscript(slot: ShortcutSlot) -> Shortcut {
         get {
             switch slot {
@@ -77,6 +83,13 @@ public enum KeyCode {
     public static let space = 49
     /// The key left of `1`: `` ` `` on US layouts.
     public static let grave = 50
+    public static let `return` = 36
+    public static let escape = 53
+    public static let keypadEnter = 76
+    public static let leftArrow = 123
+    public static let rightArrow = 124
+    public static let downArrow = 125
+    public static let upArrow = 126
 }
 
 /// A macOS shortcut that Downtab turns off while one of its own shortcuts takes its place.

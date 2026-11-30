@@ -9,6 +9,11 @@
 - `make test` must pass.
 - If the issue touches the app, `make smoke` must print `smoke ok` (local only: needs the Accessibility permission for the terminal), then run `docs/manual-checklist.md`.
 
+## Guardrails
+
+- A change to the Switcher's behavior starts with a failing scenario in `Tests/SwitcherCoreTests/UseCaseTests.swift`.
+- `make test` checks the architecture boundaries first and names the rule a change breaks. The rules are in `scripts/check-boundaries.sh`, one per line.
+
 ## Concurrency
 
 - Code that receives callbacks from C APIs or runs on other threads lives in `Sources/BackgroundAdapters` (nonisolated by default), never in `Sources/Downtab` (main-actor by default). Pass C callbacks as named functions, not inline closures.

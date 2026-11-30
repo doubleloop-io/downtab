@@ -1,6 +1,6 @@
 # Developer commands. CI only runs `build` and `test`: signing material never leaves this Mac.
 .DEFAULT_GOAL := help
-.PHONY: help setup-signing build test check-core test-versioning lint format icon bundle notarize-check run stop smoke \
+.PHONY: help setup-signing build test check-boundaries test-versioning lint format icon bundle notarize-check run stop smoke \
 	restore restore-status version release ship
 
 EXE := Downtab
@@ -43,8 +43,8 @@ SWIFT_FLAGS = -Xswiftc -plugin-path -Xswiftc "$(TESTING_PLUGINS)"
 help:
 	@echo "make setup-signing   once per clone: create the self-signed certificate in a dedicated keychain"
 	@echo "make build           debug build of the app and of Restore ⌘Tab"
-	@echo "make test            check the core boundary and lint, then run the tests"
-	@echo "make check-core      fail if the Switcher core imports anything but Foundation or loads private APIs"
+	@echo "make test            check the architecture boundaries and lint, then run the tests"
+	@echo "make check-boundaries fail if the code crosses an architecture boundary (rules in scripts/check-boundaries.sh)"
 	@echo "make lint            swift-format check (.swift-format) and SwiftLint (.swiftlint.yml); any violation fails"
 	@echo "make format          rewrite sources with swift-format"
 	@echo "make icon            render App/Icon/*.svg into App/AppIcon.icns (needs rsvg-convert)"
@@ -81,14 +81,14 @@ setup-signing:
 build:
 	swift build $(SWIFT_FLAGS)
 
-test: check-core test-versioning lint
+test: check-boundaries test-versioning lint
 	swift test $(SWIFT_FLAGS)
 
 test-versioning:
 	@scripts/test-versioning.sh
 
-check-core:
-	@scripts/check-core.sh
+check-boundaries:
+	@scripts/check-boundaries.sh
 
 FORMAT_PATHS := Sources Tests Package.swift
 

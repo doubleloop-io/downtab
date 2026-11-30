@@ -85,7 +85,7 @@ public final class SwitcherKeyTap: Sendable {
     }
 }
 
-private let escapeKeyCode: Int64 = 53
+private let escapeKeyCode = Int64(KeyCode.escape)
 
 /// Runs on the tap thread. A named function, not an inline closure: CoreGraphics is not concurrency-audited,
 /// so an inline closure touching main-actor state only gets a warning that escapes warnings-as-errors.

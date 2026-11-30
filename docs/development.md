@@ -14,8 +14,8 @@ All commands go through `make` (run it with no target for the list). Prefer it o
 | --- | --- |
 | `make setup-signing` | Once per clone: creates a self-signed certificate in a dedicated keychain under `.signing/` (git-ignored) of the main checkout; git worktrees use that one too. The login keychain is not touched. |
 | `make build` | Debug build. |
-| `make test` | Runs `make check-core` and `make lint`, then the tests (Swift Testing). |
-| `make check-core` | Fails if the Switcher core (`Sources/SwitcherCore`) imports anything but Foundation, or loads private APIs. |
+| `make test` | Runs `make check-boundaries` and `make lint`, then the tests (Swift Testing). |
+| `make check-boundaries` | Fails if the code crosses an architecture boundary, naming the rule broken: the Switcher core (`Sources/SwitcherCore`) imports only Foundation and loads no private API, `Sources/Downtab` receives no C callbacks. The rules are in `scripts/check-boundaries.sh`, one per line. |
 | `make lint` | Format check with swift-format (`.swift-format`), then SwiftLint (pinned in `Package.swift`, rules in `.swiftlint.yml`). Any violation fails. |
 | `make format` | Rewrites sources with swift-format. |
 | `make icon` | Renders `App/Icon/*.svg` into `App/AppIcon.icns` (needs `rsvg-convert`). The `.icns` is committed; rerun only after editing an SVG. |
