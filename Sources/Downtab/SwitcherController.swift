@@ -7,6 +7,7 @@ final class SwitcherController {
     private let tracker = DesktopTracker()
     private let panel = SwitcherPanel()
     private let focuser = WindowFocuser()
+    private let settingsStore = SettingsStore()
     private let showDelay = NeededTask<Duration>()
     /// Chosen at opening: moving the selection never moves the Switcher to another display.
     private var screen: NSScreen?
@@ -48,7 +49,9 @@ final class SwitcherController {
             return nil
         case .open(let displayed):
             if previous == .closed {
-                screen = SwitcherScreen.forOpening(frontmostApp: displayed.frontmostApp)
+                // Read at every opening: a change in the Preferences applies without a restart.
+                screen = SwitcherScreen.forOpening(
+                    frontmostApp: displayed.frontmostApp, placement: settingsStore.switcherPlacement())
             }
             return panel.show(displayed, on: screen, icon: tracker.icon(for:))
         }

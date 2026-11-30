@@ -5,7 +5,7 @@ final class PreferencesWindow: NSWindow, NSWindowDelegate {
     private static let accessibilitySettings = URL(
         string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility")
 
-    private let settings: ShortcutSettings
+    private let shortcutSettings: ShortcutSettings
     private let permissionBox = HighlightBox()
     private let permissionStatus = NSTextField(wrappingLabelWithString: "")
     private let openSystemSettings = NSButton(title: "Open System Settings", target: nil, action: nil)
@@ -17,8 +17,8 @@ final class PreferencesWindow: NSWindow, NSWindowDelegate {
     private var messages: [ShortcutSlot: NSTextField] = [:]
     private var messageRows: [ShortcutSlot: NSGridRow] = [:]
 
-    init(settings: ShortcutSettings) {
-        self.settings = settings
+    init(shortcutSettings: ShortcutSettings) {
+        self.shortcutSettings = shortcutSettings
         super.init(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
         title = "Downtab Preferences"
         isReleasedWhenClosed = false
@@ -179,14 +179,14 @@ final class PreferencesWindow: NSWindow, NSWindowDelegate {
     }
 
     private func makeRecorder(for slot: ShortcutSlot) -> (ShortcutRecorderField, NSTextField) {
-        let recorder = ShortcutRecorderField(shortcut: settings.current[slot], accessibilityName: slot.name)
+        let recorder = ShortcutRecorderField(shortcut: shortcutSettings.current[slot], accessibilityName: slot.name)
         recorder.onRecordingChanged = { [weak self] recording in
             guard let self else { return }
             if recording {
                 show(nil, for: slot)
-                settings.suspendWhileRecording()
+                shortcutSettings.suspendWhileRecording()
             } else {
-                settings.resumeAfterRecording()
+                shortcutSettings.resumeAfterRecording()
                 showCurrentShortcuts()
             }
         }
@@ -198,7 +198,7 @@ final class PreferencesWindow: NSWindow, NSWindowDelegate {
     }
 
     private func record(_ shortcut: Shortcut, for slot: ShortcutSlot) {
-        switch settings.record(shortcut, for: slot) {
+        switch shortcutSettings.record(shortcut, for: slot) {
         case .valid:
             showCurrentShortcuts()
         case .rejected(let rejection):
@@ -251,7 +251,7 @@ final class PreferencesWindow: NSWindow, NSWindowDelegate {
 
     @objc private func restoreDefaults() {
         cancelRecording()
-        showCurrentShortcuts(restoreFailures: settings.restoreDefaults())
+        showCurrentShortcuts(restoreFailures: shortcutSettings.restoreDefaults())
     }
 
     private func cancelRecording() {
@@ -261,11 +261,11 @@ final class PreferencesWindow: NSWindow, NSWindowDelegate {
     /// Each slot shows why its default failed to register, if it did, otherwise why its current shortcut did.
     private func showCurrentShortcuts(restoreFailures: [ShortcutSlot: ShortcutRejection] = [:]) {
         for slot in ShortcutSlot.allCases {
-            recorders[slot]?.shortcut = settings.current[slot]
+            recorders[slot]?.shortcut = shortcutSettings.current[slot]
             if let rejection = restoreFailures[slot] {
                 show(rejection, of: Shortcuts.defaults[slot], for: slot)
-            } else if let failure = settings.failures[slot] {
-                show(failure, of: settings.current[slot], for: slot)
+            } else if let failure = shortcutSettings.failures[slot] {
+                show(failure, of: shortcutSettings.current[slot], for: slot)
             } else {
                 show(nil, for: slot)
             }

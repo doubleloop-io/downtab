@@ -9,7 +9,7 @@ struct LaunchAtLogin {
         case needsApproval
     }
 
-    private let store = SettingsStore()
+    private let settingsStore = SettingsStore()
     private let service = SMAppService.mainApp
     private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "login")
     /// `make run` and `make smoke` pass `-registerLoginItem NO`. Any `SMAppService` call, even reading `status`, moves
@@ -18,7 +18,7 @@ struct LaunchAtLogin {
         UserDefaults.standard.object(forKey: "registerLoginItem") == nil
         || UserDefaults.standard.bool(forKey: "registerLoginItem")
 
-    var isWanted: Bool { store.launchAtLogin() }
+    var isWanted: Bool { settingsStore.launchAtLogin() }
 
     var status: Status {
         guard registersLoginItem else { return .off }
@@ -31,11 +31,11 @@ struct LaunchAtLogin {
 
     /// Called at every launch, so the login item exists from the first one.
     func applyStored() {
-        apply(store.launchAtLogin())
+        apply(settingsStore.launchAtLogin())
     }
 
     func set(_ wanted: Bool) {
-        store.save(launchAtLogin: wanted)
+        settingsStore.save(launchAtLogin: wanted)
         apply(wanted)
     }
 

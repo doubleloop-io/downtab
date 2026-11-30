@@ -3,9 +3,8 @@ import BackgroundAdapters
 import SwitcherCore
 
 enum SwitcherScreen {
-    static func forOpening(frontmostApp: AppID?) -> NSScreen? {
+    static func forOpening(frontmostApp: AppID?, placement: SwitcherPlacement) -> NSScreen? {
         let screens = NSScreen.screens
-        let placement = SettingsStore().switcherPlacement()
         let pointer = NSEvent.mouseLocation
         let index = SwitcherDisplay.index(
             for: placement,
