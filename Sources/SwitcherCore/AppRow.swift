@@ -24,7 +24,7 @@ extension DesktopSnapshot {
         let candidate = app.windows.first { window in
             // Accessibility does not list windows of other Spaces: an unlisted window counts by its size alone.
             !window.isMinimized && !window.spaces.isEmpty && window.isLargeEnoughToBeReal
-                && (window.role == nil || window.isRealWindow)
+                && (window.source == .windowServerOnly || window.isRealWindow)
         }
         return candidate?.id
     }
@@ -71,11 +71,11 @@ extension DesktopWindow {
     /// Some apps list elements backed by no real window (cmux's `Item-0` dialogs) or that are not windows at all
     /// (Finder's desktop): public attributes alone cannot tell them apart, the window id can.
     fileprivate var isRealWindow: Bool {
-        guard role == "AXWindow", id != nil else { return false }
-        switch subrole {
-        case "AXStandardWindow": return true
-        case "AXDialog": return !title.isEmpty
-        default: return false
+        guard case .accessibility(let kind) = source, id != nil else { return false }
+        switch kind {
+        case .standard: return true
+        case .dialog: return !title.isEmpty
+        case .other: return false
         }
     }
 

@@ -23,7 +23,7 @@ import Testing
 }
 
 @Test func windowsWithNoIDFollowTheRankedOnes() throws {
-    let unidentified = DesktopWindow.listed(role: "AXWindow", subrole: "AXStandardWindow", hasID: false)
+    let unidentified = DesktopWindow.listed(.standard, hasID: false)
     let ranked = DesktopWindow.window()
     let ranks = [try #require(ranked.id): 0]
 

@@ -28,7 +28,7 @@ private func confirmingFromFullScreen(_ app: DesktopApp) -> FinalEffect? {
 
 @Test(arguments: [
     [DesktopWindow](),
-    [.listed(role: "AXWindow", subrole: "AXStandardWindow", in: [1], isMinimized: true)],
+    [.listed(.standard, in: [1], isMinimized: true)],
 ])
 func confirmingAnAppWithNoWindowToFrontOnlyActivatesIt(windows: [DesktopWindow]) {
     let app = DesktopApp.regular("Miro", windows: windows)
@@ -43,7 +43,7 @@ func confirmingAnAppWithNoWindowToFrontOnlyActivatesIt(windows: [DesktopWindow])
     let app = DesktopApp.regular(
         "Miro",
         windows: [
-            .listed(role: "AXWindow", subrole: "AXStandardWindow", in: [1], isMinimized: true),
+            .listed(.standard, in: [1], isMinimized: true),
             .unlisted(in: [1], size: WindowSize(width: 60, height: 40)),
             front,
         ])
