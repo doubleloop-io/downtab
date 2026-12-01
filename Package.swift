@@ -42,7 +42,7 @@ let package = Package(
             name: "BackgroundAdaptersTests", dependencies: ["BackgroundAdapters", "SwitcherCore"],
             swiftSettings: strictSettings),
         .testTarget(
-            name: "DowntabTests", dependencies: ["Downtab"],
+            name: "DowntabTests", dependencies: ["Downtab", "SwitcherCore"],
             swiftSettings: strictSettings + [.defaultIsolation(MainActor.self)]),
     ]
 )
