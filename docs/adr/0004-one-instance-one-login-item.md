@@ -1,6 +1,6 @@
 # One running Downtab, one login item
 
-Only one Downtab runs at a time, whatever its version or location: a copy opened while another runs shows `Downtab is already running` with the running copy's version and path, then quits before touching the event taps, native ⌘Tab or the login item. Switching copies means quitting the running one first. Development launches (`make run`, `make smoke`) pass `-registerLoginItem NO`, so they never move the login item away from the installed app.
+Only one Downtab runs at a time, whatever its version or location: a copy opened while another runs shows `Downtab is already running` with the running copy's version and path, then quits before touching the event taps, native ⌘Tab or the login item. Switching copies means quitting the running one first. Development launches (`make run`, `make ui-e2e`) pass `-registerLoginItem NO`, so they never move the login item away from the installed app.
 
 ## Context
 

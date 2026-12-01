@@ -150,7 +150,7 @@ gh api repos/doubleloop-io/downtab --jq .permissions.push   # true
 
 ## 8. Accessibility
 
-`make smoke` posts synthetic key events, so the terminal needs the Accessibility permission. On this Mac every build
+`make ui-e2e` posts synthetic key events, so the terminal needs the Accessibility permission. On this Mac every build
 signs with the Developer ID (no `make setup-signing` needed), so a grant to `make run` also covers the installed
 release.
 
@@ -160,7 +160,7 @@ release.
 Verify:
 
 ```sh
-make smoke   # prints smoke ok
+make ui-e2e   # prints ui-e2e ok
 ```
 
 ## 9. Full check

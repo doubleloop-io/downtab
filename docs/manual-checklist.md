@@ -10,12 +10,12 @@ Checks run by hand on the real app. No Swift knowledge needed: every step is a t
 
 1. `make test` ends with `core boundary ok` and `Test run with N tests ... passed`.
 
-## Smoke
+## UI end to end
 
 Before starting: grant Accessibility to the terminal (System Settings › Privacy & Security › Accessibility), so it can post keystrokes. Must pass before closing an issue that touches the app.
 
-1. The shortcuts are the defaults (Preferences › `Restore Defaults`): the smoke presses ⌥Tab and `` ⌥` `` only.
-2. `make smoke` ends with `smoke ok`. It launches the app, presses ⌥, ⌥Tab, ⌥⇧Tab, `` ⌥` ``, `` ⌥⇧` `` and `Esc` by itself (the front app may change), and quits the app at the end.
+1. `make ui-e2e` ends with `ui-e2e ok`. Keep your hands off the keyboard meanwhile: it launches the app with the default shortcuts (yours are neither used nor changed), opens three TextEdit windows of its own, presses ⌥, ⌥Tab, ⌥⇧Tab, `` ⌥` ``, `` ⌥⇧` `` and `Esc` by itself, and checks in the unified log and on those windows what Downtab did. At the end it quits the app, closes its windows and brings back the app that was in front.
+2. Run it in two worktrees at once: the second prints `waiting for the UI run in ...` and starts when the first ends; both end with `ui-e2e ok`.
 
 ## App launch
 

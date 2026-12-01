@@ -83,7 +83,7 @@ public final class ModifierReleaseTap {
         thread.qualityOfService = .userInteractive
         thread.start()
         listenForSimulatedDisable(relay)
-        // `make smoke` waits for this exact line before posting events.
+        // `make ui-e2e` waits for this exact line before posting events.
         relay.logger.info("modifier release tap started")
     }
 

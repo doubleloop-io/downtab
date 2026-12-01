@@ -1,6 +1,6 @@
 # Developer commands. CI only runs `build` and `test`: signing material never leaves this Mac.
 .DEFAULT_GOAL := help
-.PHONY: help setup-signing build test check-boundaries test-versioning lint format icon bundle notarize-check run stop smoke \
+.PHONY: help setup-signing build test check-boundaries test-versioning lint format icon bundle notarize-check run stop ui-e2e \
 	restore restore-status version release ship
 
 EXE := Downtab
@@ -15,9 +15,11 @@ MAIN_CHECKOUT := $(shell common=$$(git rev-parse --path-format=absolute --git-co
 SIGNING_DIR := $(MAIN_CHECKOUT)/.signing
 KEYCHAIN := $(SIGNING_DIR)/downtab.keychain-db
 KEYCHAIN_PASSWORD := downtab
+# One run at a time takes the session's keyboard and focus, whichever worktree starts it.
+UI_LOCK := $(MAIN_CHECKOUT)/.ui-lock
 # Every build signs with Developer ID when the login keychain holds it, so `make run` and the installed release share
 # one Accessibility grant: TCC keeps one requirement per bundle id. Without it, the self-signed identity, so
-# contributors need no Apple account. Both use the hardened runtime: smoke runs under the release's conditions.
+# contributors need no Apple account. Both use the hardened runtime: ui-e2e runs under the release's conditions.
 DEVELOPER_ID := $(shell bash -c '. scripts/lib/version.sh && echo "$$DEVELOPER_ID"')
 HAS_DEVELOPER_ID := $(shell security find-identity -v -p codesigning 2>/dev/null | grep -qF '"$(DEVELOPER_ID)"' && echo yes)
 SIGN_WITH ?= $(if $(HAS_DEVELOPER_ID),developer-id,self-signed)
@@ -58,19 +60,21 @@ help:
 	@echo "make stop            quit the running app"
 	@echo "make restore         Restore ⌘Tab: turn native ⌘Tab and ⌘\` back on, after a forced kill or a crash"
 	@echo "make restore-status  show whether native ⌘Tab and ⌘\` are on, changing nothing"
-	@echo "make smoke           bundle, launch, post ⌥/⌥Tab/⌥⇧Tab/⌥\`/⌥⇧\`/Esc, fail on a crash; must pass before closing an issue that touches the app"
+	@echo "make ui-e2e          bundle, launch, post ⌥/⌥Tab/⌥⇧Tab/⌥\`/⌥⇧\`/Esc and check in the unified log and on TextEdit windows"
+	@echo "                     of its own what Downtab did; fails on a crash too. Takes the keyboard and the focus, one run"
+	@echo "                     at a time across worktrees; must pass before closing an issue that touches the app"
 	@echo "make version V=X.Y.Z close the [Unreleased] changelog section as X.Y.Z and write X.Y.Z to VERSION; commits nothing"
 	@echo "make release         refuse unless on a clean, full main with a bumped VERSION, its changelog section and passing tests;"
 	@echo "                     then notarize-check, tag vX.Y.Z, push the tag, publish the release with $(DMG)"
 	@echo "                     and $(APPCAST) in doubleloop-io/downtab, point the Homebrew cask in doubleloop-io/homebrew-tap at it"
-	@echo "make ship V=X.Y.Z    refuse unless on a clean main equal to origin/main with passing tests, smoke and notarize-check;"
+	@echo "make ship V=X.Y.Z    refuse unless on a clean main equal to origin/main with passing tests, ui-e2e and notarize-check;"
 	@echo "                     then make version, commit and push on main, make release"
 	@echo
 	@echo "Release: 1. add user-facing entries under ## [Unreleased] in CHANGELOG.md while working"
 	@echo "         2. make version V=X.Y.Z, commit on main"
-	@echo "         3. make smoke (manual, needs Accessibility)"
+	@echo "         3. make ui-e2e (manual, needs Accessibility)"
 	@echo "         4. make release (from main)"
-	@echo "         or, after 1: make ship V=X.Y.Z (steps 2-4, smoke and notarize-check first)"
+	@echo "         or, after 1: make ship V=X.Y.Z (steps 2-4, ui-e2e and notarize-check first)"
 
 icon:
 	@scripts/make-icon.sh
@@ -150,8 +154,9 @@ restore-status: $(RESTORE)
 	@"$(RESTORE)" --status
 
 # Local only: posting synthetic events needs the Accessibility permission for the terminal.
-smoke: stop bundle
-	@scripts/smoke.sh "$(APP)"
+# The script quits the running app itself, once it holds the lock: quitting here would break another worktree's run.
+ui-e2e: bundle
+	@scripts/ui-e2e.sh "$(APP)" "$(UI_LOCK)"
 
 version:
 	@scripts/bump-version.sh "$(V)"

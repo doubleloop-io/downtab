@@ -22,6 +22,7 @@ All commands go through `make` (run it with no target for the list). Prefer it o
 | `make bundle` | Release build, assembles `build/Downtab.app`, stamps the version (see [Versioning](releasing.md#versioning)), copies and signs `Sparkle.framework` into `Contents/Frameworks`, puts Restore ⌘Tab inside it as `Contents/MacOS/RestoreCommandTab` and signs both with the hardened runtime (a copy stays in `build/RestoreCommandTab` for `make restore`): with the Developer ID when the login keychain holds it, otherwise with the local certificate. `SIGN_WITH=developer-id` or `SIGN_WITH=self-signed` forces one. |
 | `make run` | Quits a running instance, bundles, then launches the app. |
 | `make stop` | Quits the running app. |
+| `make ui-e2e` | Bundles, then checks the real app end to end (`scripts/ui-e2e.sh`): see [UI end to end](#ui-end-to-end). |
 
 Release commands (`make notarize-check`, `make version`, `make release`, `make ship`): see [`releasing.md`](releasing.md).
 
@@ -33,6 +34,16 @@ The bundle is signed with the same identity on every build, so the Accessibility
 - Elsewhere, builds sign with the self-signed certificate of `make setup-signing`, plus the `disable-library-validation` entitlement (`App/SelfSigned.entitlements`): a certificate without a Team ID cannot load `Sparkle.framework` otherwise. Deleting `.signing/` (or a fresh clone) creates a new certificate: run `setup-signing` again and re-grant Accessibility. Running a release there too means re-granting at each switch.
 
 `App/Info.plist` holds the bundle metadata (`LSUIElement`, no Dock icon) and Sparkle's settings (Appcast URL, public key, daily automatic checks and installs); no version keys, `make bundle` stamps them.
+
+## UI end to end
+
+`make ui-e2e` checks the wiring the core tests cannot see: real keystrokes reach Downtab, the show delay elapses for a held press and not for a quick one, a missed Modifier release is caught by the fallback check, the final effect reaches macOS. It launches the bundle with the default shortcuts pinned for that launch, posts keystrokes through System Events and reads what Downtab did from the unified log (`subsystem == "io.doubleloop.downtab"`) and, for windows, from Accessibility. `ui` means the behavior of a desktop app, not its appearance. Keep it to a few scenarios: behavior variants belong in the core scenarios (`Tests/SwitcherCoreTests/UseCaseTests.swift`).
+
+- Local only, never in CI: the terminal needs the Accessibility permission, the screen must be unlocked and no app may hold secure input.
+- It takes the keyboard and the focus for the whole run, about 15 seconds: typing meanwhile breaks it.
+- Its windows are three temporary files opened in TextEdit (`scripts/lib/textedit-fixture.sh`), recognized by title; any other TextEdit window is left alone. On exit, also after a failure, it closes them, quits TextEdit if it was not running before, and brings back the app that was in front.
+- One run at a time per session: posted keystrokes share the session's input stream, and one Downtab runs per session. A run holds a lock directory, `.ui-lock/` in the main checkout (shared by its worktrees, like `.signing/`), so a run started in another worktree waits for it (`scripts/lib/ui-run.sh`), up to 5 minutes. A killed run's lock is taken over by the next one. The lock covers the run, not `make bundle` before it: two runs in the same worktree would rebuild the app under each other.
+- It quits the Downtab that is running, whichever copy it is, and leaves none running.
 
 ## CI
 
