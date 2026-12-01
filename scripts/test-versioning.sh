@@ -16,7 +16,7 @@ failed() { echo "FAIL: $1"; failures=$((failures + 1)); }
 # `gh api repos/<repo>` prints $GH_PUSH (default true) as the push permission, $GH_TAP_PUSH for the tap. The tap's
 # cask is $ROOT/tap-cask: `gh api` on its contents prints it, raw, or $TAP_BLOB as its blob sha; the PUT logs its
 # arguments to $ROOT/gh-cask-put and exits with $GH_CASK_PUT_EXIT, or writes the decoded content to $ROOT/tap-cask.
-# `make <target>` appends the target to $ROOT/make-calls and exits with $MAKE_TEST_EXIT, $MAKE_SMOKE_EXIT, $MAKE_NOTARIZE_EXIT or $MAKE_RELEASE_EXIT.
+# `make <target>` appends the target to $ROOT/make-calls and exits with $MAKE_TEST_EXIT, $MAKE_UI_E2E_EXIT, $MAKE_NOTARIZE_EXIT or $MAKE_RELEASE_EXIT.
 # `security find-identity` lists $SIGNING_IDENTITY (default the release one); `xcrun notarytool` exits with
 # $NOTARY_EXIT. Sparkle's `generate_keys` prints $SPARKLE_KEY (default the test key) or exits with
 # $GENERATE_KEYS_EXIT; `sign_update` prints a fake signature or exits with $SIGN_EXIT, and `--verify` exits with
@@ -52,7 +52,7 @@ cat >"$ROOT/bin/make" <<STUB
 #!/usr/bin/env bash
 echo "\$1" >>"$ROOT/make-calls"
 case "\$1" in
-  smoke) exit "\${MAKE_SMOKE_EXIT:-0}" ;;
+  ui-e2e) exit "\${MAKE_UI_E2E_EXIT:-0}" ;;
   notarize-check) exit "\${MAKE_NOTARIZE_EXIT:-0}" ;;
   release) exit "\${MAKE_RELEASE_EXIT:-0}" ;;
   *) exit "\${MAKE_TEST_EXIT:-0}" ;;
@@ -316,7 +316,7 @@ new_shipping_repo() {
   rm -f "$ROOT/make-calls"
 }
 
-# Nothing changed locally or on origin, and neither smoke nor release ran unless listed.
+# Nothing changed locally or on origin, and neither ui-e2e nor release ran unless listed.
 expect_untouched() {
   local name=$1 calls=${2:-}
   [ "$(cat VERSION)" = 0.1.0 ] || failed "$name: VERSION changed"
@@ -355,12 +355,12 @@ MAKE_TEST_EXIT=1 expect_refusal "ship make test fails" "make test failed" "$SCRI
 expect_untouched "ship make test fails" "test "
 
 new_shipping_repo
-MAKE_SMOKE_EXIT=1 expect_refusal "ship make smoke fails" "make smoke failed" "$SCRIPTS/ship.sh" 0.2.0
-expect_untouched "ship make smoke fails" "test smoke "
+MAKE_UI_E2E_EXIT=1 expect_refusal "ship make ui-e2e fails" "make ui-e2e failed" "$SCRIPTS/ship.sh" 0.2.0
+expect_untouched "ship make ui-e2e fails" "test ui-e2e "
 
 new_shipping_repo
 MAKE_NOTARIZE_EXIT=1 expect_refusal "ship notarize-check fails" "make notarize-check failed" "$SCRIPTS/ship.sh" 0.2.0
-expect_untouched "ship notarize-check fails" "test smoke notarize-check "
+expect_untouched "ship notarize-check fails" "test ui-e2e notarize-check "
 
 # release preflight: checked by ship before anything runs or changes
 new_shipping_repo
@@ -392,7 +392,7 @@ expect_success "ship" "$SCRIPTS/ship.sh" 0.2.0
 [ "$(git show --name-only --format= HEAD | sort | tr '\n' ' ')" = "CHANGELOG.md VERSION " ] \
   || failed "ship committed: $(git show --name-only --format= HEAD)"
 [ "$(git -C "$origin" rev-parse main)" = "$(git rev-parse HEAD)" ] || failed "ship did not push main"
-[ "$(tr '\n' ' ' <"$ROOT/make-calls")" = "test smoke notarize-check release " ] || failed "ship make calls: $(cat "$ROOT/make-calls")"
+[ "$(tr '\n' ' ' <"$ROOT/make-calls")" = "test ui-e2e notarize-check release " ] || failed "ship make calls: $(cat "$ROOT/make-calls")"
 
 if [ "$failures" -gt 0 ]; then echo "versioning: $failures failed"; exit 1; fi
 echo "versioning ok"

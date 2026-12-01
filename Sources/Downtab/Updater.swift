@@ -31,7 +31,7 @@ final class Updater: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
         }
         do {
             try controller.updater.start()
-            // Development launches (`make run`, `make smoke`) pass `-SUEnableAutomaticChecks NO`: Sparkle reads the
+            // Development launches (`make run`, `make ui-e2e`) pass `-SUEnableAutomaticChecks NO`: Sparkle reads the
             // argument domain, so they never touch the feed on their own.
             let automatic = controller.updater.automaticallyChecksForUpdates ? "on" : "off"
             logger.notice("updater started, automatic checks \(automatic, privacy: .public)")

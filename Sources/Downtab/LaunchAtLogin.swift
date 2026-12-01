@@ -12,7 +12,7 @@ struct LaunchAtLogin {
     private let settingsStore = SettingsStore()
     private let service = SMAppService.mainApp
     private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "login")
-    /// `make run` and `make smoke` pass `-registerLoginItem NO`. Any `SMAppService` call, even reading `status`, moves
+    /// `make run` and `make ui-e2e` pass `-registerLoginItem NO`. Any `SMAppService` call, even reading `status`, moves
     /// the login item to the calling bundle: a development build would replace the installed app at login.
     private let registersLoginItem =
         UserDefaults.standard.object(forKey: "registerLoginItem") == nil

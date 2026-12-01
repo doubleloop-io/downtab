@@ -1,6 +1,7 @@
 import AppKit
 import BackgroundAdapters
 import SwitcherCore
+import os
 
 final class SwitcherController {
     private var switcher = Switcher()
@@ -9,6 +10,7 @@ final class SwitcherController {
     private let focuser = WindowFocuser()
     private let settingsStore = SettingsStore()
     private let showDelay = NeededTask<Duration>()
+    private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "switcher")
     /// Chosen at opening: moving the selection never moves the Switcher to another display.
     private var screen: NSScreen?
     private(set) lazy var keyboard = KeyboardInput { [weak self] event in self?.handle(event) }
@@ -63,8 +65,10 @@ final class SwitcherController {
         showDelay.update(needs.showDelay) { [weak self] delay in
             guard (try? await Task.sleep(for: delay)) != nil else { return }
             // Closing may have cancelled this delay while it was resuming.
-            guard !Task.isCancelled else { return }
-            self?.handle(.showDelayElapsed)
+            guard !Task.isCancelled, let self else { return }
+            // `make ui-e2e` tells a Switcher that showed from a quick press by this exact line.
+            logger.info("show delay elapsed")
+            handle(.showDelayElapsed)
         }
         keyboard.watchRelease(of: needs.releaseFallback)
     }

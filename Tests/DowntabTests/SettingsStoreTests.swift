@@ -81,7 +81,7 @@ func theLaunchAtLoginChoiceSavedLastIsReadBack(launchAtLogin: Bool) throws {
     #expect(try otherSettings.store().switcherPlacement() == .focusedWindowDisplay)
 }
 
-// The keys and values below are on the Macs of everyone who changed a preference, and `scripts/smoke.sh` passes the
+// The keys and values below are on the Macs of everyone who changed a preference, and `scripts/ui-e2e.sh` passes the
 // shortcuts in this form: renaming one resets a preference without failing a round trip.
 @Test func theShortcutsAndLaunchAtLoginStoredByAReleasedVersionAreStillRead() throws {
     let settings = try TemporarySettings()

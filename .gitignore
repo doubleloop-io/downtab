@@ -25,3 +25,6 @@ xcuserdata/
 *.keychain-db
 *.mobileprovision
 *.provisionprofile
+
+# Held while a run takes the keyboard and the focus (make ui-e2e)
+.ui-lock/

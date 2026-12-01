@@ -23,9 +23,9 @@ git fetch --quiet origin main || fail "cannot fetch origin main"
 "$(dirname "$0")/release-preflight.sh"
 
 make test || fail "make test failed"
-# Before the bump: it only changes the version string, so the smoked and notarized code is the released code, and
-# the released build can fail notarization only on a transient error.
-make smoke || fail "make smoke failed"
+# Before the bump: it only changes the version string, so the code checked end to end and notarized is the released
+# code, and the released build can fail notarization only on a transient error.
+make ui-e2e || fail "make ui-e2e failed"
 make notarize-check || fail "make notarize-check failed"
 
 "$(dirname "$0")/bump-version.sh" "$next" >/dev/null

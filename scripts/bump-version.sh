@@ -23,4 +23,4 @@ mv "$tmp" "$CHANGELOG_FILE"
 echo "$next" >"$VERSION_FILE"
 
 echo "version $current -> $next. Changed: $VERSION_FILE $CHANGELOG_FILE"
-echo "commit them on main, then make smoke and make release"
+echo "commit them on main, then make ui-e2e and make release"
