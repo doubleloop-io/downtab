@@ -42,7 +42,7 @@ The bundle is signed with the same identity on every build, so the Accessibility
 - Local only, never in CI: the terminal needs the Accessibility permission, the screen must be unlocked and no app may hold secure input.
 - It takes the keyboard and the focus for the whole run, about 15 seconds: typing meanwhile breaks it.
 - Its windows are three temporary files opened in TextEdit (`scripts/lib/textedit-fixture.sh`), recognized by title; any other TextEdit window is left alone. On exit, also after a failure, it closes them, quits TextEdit if it was not running before, and brings back the app that was in front.
-- One run at a time per session: posted keystrokes share the session's input stream, and one Downtab runs per session. A run holds a lock directory, `.ui-lock/` in the main checkout (shared by its worktrees, like `.signing/`), so a run started in another worktree waits for it (`scripts/lib/ui-run.sh`), up to 5 minutes. A killed run's lock is taken over by the next one. The lock covers the run, not `make bundle` before it: two runs in the same worktree would rebuild the app under each other.
+- One run at a time per session: posted keystrokes share the session's input stream, and one Downtab runs per session. A run holds a lock directory, `.ui-lock/` in the main checkout (shared by its worktrees, like `.signing/`), so a run started in another worktree waits for it (`scripts/lib/ui-run.sh`), up to 5 minutes. A killed run's lock is taken over by the next one. `make test` covers the lock (`scripts/test-ui-lock.sh`). The lock covers the run, not `make bundle` before it: two runs in the same worktree would rebuild the app under each other.
 - It quits the Downtab that is running, whichever copy it is, and leaves none running.
 
 ## CI

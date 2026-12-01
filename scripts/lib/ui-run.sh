@@ -2,6 +2,7 @@
 
 UI_LOCK_HELD=
 UI_LOCK_PATIENCE_SECONDS=300
+UI_LOCK_POLL_SECONDS=1
 
 # system_events <AppleScript command>
 system_events() { osascript -e "tell application \"System Events\" to $1"; }
@@ -21,7 +22,7 @@ wait_until() {
 # clone passes the same directory. The holder is the entry named after its pid, holding its working directory.
 take_ui_lock() {
   UI_LOCK=$1
-  local holder announced='' waited=0
+  local holder announced='' deadline=$((SECONDS + UI_LOCK_PATIENCE_SECONDS))
   [ -w "$(dirname "$UI_LOCK")" ] || fail "cannot create the lock $UI_LOCK"
   until mkdir "$UI_LOCK" 2>/dev/null; do
     # Empty while the lock changes hands.
@@ -37,10 +38,9 @@ take_ui_lock() {
     fi
     # A lock no run will ever release would hold the queue for ever: its holder killed while taking or releasing
     # it, or its pid given to another process since.
-    [ "$waited" -lt "$UI_LOCK_PATIENCE_SECONDS" ] \
+    [ "$SECONDS" -lt "$deadline" ] \
       || fail "still no turn after $UI_LOCK_PATIENCE_SECONDS seconds: if no UI run is in progress, remove $UI_LOCK"
-    sleep 1
-    waited=$((waited + 1))
+    sleep "$UI_LOCK_POLL_SECONDS"
   done
   pwd >"$UI_LOCK/$$"
   UI_LOCK_HELD=yes

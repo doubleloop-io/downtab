@@ -1,6 +1,6 @@
 # Developer commands. CI only runs `build` and `test`: signing material never leaves this Mac.
 .DEFAULT_GOAL := help
-.PHONY: help setup-signing build test check-boundaries test-versioning lint format icon bundle notarize-check run stop ui-e2e \
+.PHONY: help setup-signing build test check-boundaries test-versioning test-ui-lock lint format icon bundle notarize-check run stop ui-e2e \
 	restore restore-status version release ship
 
 EXE := Downtab
@@ -85,11 +85,14 @@ setup-signing:
 build:
 	swift build $(SWIFT_FLAGS)
 
-test: check-boundaries test-versioning lint
+test: check-boundaries test-versioning test-ui-lock lint
 	swift test $(SWIFT_FLAGS)
 
 test-versioning:
 	@scripts/test-versioning.sh
+
+test-ui-lock:
+	@scripts/test-ui-lock.sh
 
 check-boundaries:
 	@scripts/check-boundaries.sh
