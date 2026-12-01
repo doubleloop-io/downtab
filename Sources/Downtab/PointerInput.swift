@@ -89,7 +89,8 @@ final class PointerInput {
 }
 
 extension PointerSample {
-    fileprivate init?(_ event: NSEvent) {
+    /// Nil for an event that means nothing to the Switcher, such as a right click.
+    init?(_ event: NSEvent) {
         switch event.type {
         case .mouseMoved, .leftMouseDragged: self = .moved
         case .leftMouseDown: self = .buttonDown

@@ -4,8 +4,12 @@ import os
 
 /// Downtab's preferences, kept in `UserDefaults`.
 struct SettingsStore {
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
     private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "settings")
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
 
     func shortcuts() -> Shortcuts {
         Shortcuts(app: shortcut(for: .app), window: shortcut(for: .window))

@@ -34,7 +34,7 @@ final class KeyboardInput {
             guard let self, event.window is any SwitcherKeyWindow else { return event }
             // A shortcut key the Carbon hot keys do not hold reaches the Switcher here, such as ⌥` opened with
             // ⌥Tab while the Window shortcut is ⌃`.
-            onEvent(.keyDown(keyCode: Int(event.keyCode), modifiers: ShortcutModifier.held(in: event.modifierFlags)))
+            onEvent(.keyDown(event))
             return nil
         }
     }
@@ -113,5 +113,12 @@ final class KeyboardInput {
 
     private static func carbonModifiers(_ modifiers: Set<ShortcutModifier>) -> UInt32 {
         UInt32(modifiers.reduce(0) { $0 | $1.carbonFlag })
+    }
+}
+
+extension SwitcherEvent {
+    /// A key pressed on the Switcher, as AppKit delivers it.
+    static func keyDown(_ event: NSEvent) -> SwitcherEvent {
+        .keyDown(keyCode: Int(event.keyCode), modifiers: ShortcutModifier.held(in: event.modifierFlags))
     }
 }
