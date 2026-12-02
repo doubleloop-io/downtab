@@ -44,5 +44,9 @@ let package = Package(
         .testTarget(
             name: "DowntabTests", dependencies: ["Downtab", "SwitcherCore"],
             swiftSettings: strictSettings + [.defaultIsolation(MainActor.self)]),
+        // Against real TextEdit windows: only `make ui-integration` runs them, never `make test` or CI.
+        .testTarget(
+            name: "UIIntegrationTests", dependencies: ["BackgroundAdapters", "SwitcherCore"],
+            swiftSettings: strictSettings),
     ]
 )

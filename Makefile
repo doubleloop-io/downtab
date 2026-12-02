@@ -1,7 +1,7 @@
 # Developer commands. CI only runs `build` and `test`: signing material never leaves this Mac.
 .DEFAULT_GOAL := help
 .PHONY: help setup-signing build test check-boundaries test-versioning test-ui-lock lint format icon bundle notarize-check run stop ui-e2e \
-	restore restore-status version release ship
+	restore restore-status version release ship ui-integration
 
 EXE := Downtab
 APP := build/$(EXE).app
@@ -63,6 +63,9 @@ help:
 	@echo "make ui-e2e          bundle, launch, post ⌥/⌥Tab/⌥⇧Tab/⌥\`/⌥⇧\`/Esc and check in the unified log and on TextEdit windows"
 	@echo "                     of its own what Downtab did; fails on a crash too. Takes the keyboard and the focus, one run"
 	@echo "                     at a time across worktrees; must pass before closing an issue that touches the app"
+	@echo "make ui-integration  run the window adapters (WindowScanner, WindowFocuser) against TextEdit windows of its own,"
+	@echo "                     without Downtab running. Takes the keyboard and the focus, one run at a time across worktrees;"
+	@echo "                     needs the Accessibility permission for the terminal. Never in make test or CI"
 	@echo "make version V=X.Y.Z close the [Unreleased] changelog section as X.Y.Z and write X.Y.Z to VERSION; commits nothing"
 	@echo "make release         refuse unless on a clean, full main with a bumped VERSION, its changelog section and passing tests;"
 	@echo "                     then notarize-check, tag vX.Y.Z, push the tag, publish the release with $(DMG)"
@@ -85,8 +88,9 @@ setup-signing:
 build:
 	swift build $(SWIFT_FLAGS)
 
+# The UI integration tests take the keyboard and the focus: only `make ui-integration` runs them.
 test: check-boundaries test-versioning test-ui-lock lint
-	swift test $(SWIFT_FLAGS)
+	swift test $(SWIFT_FLAGS) --skip UIIntegrationTests
 
 test-versioning:
 	@scripts/test-versioning.sh
@@ -160,6 +164,9 @@ restore-status: $(RESTORE)
 # The script quits the running app itself, once it holds the lock: quitting here would break another worktree's run.
 ui-e2e: bundle
 	@scripts/ui-e2e.sh "$(APP)" "$(UI_LOCK)"
+
+ui-integration:
+	@scripts/ui-integration.sh "$(UI_LOCK)" $(SWIFT_FLAGS)
 
 version:
 	@scripts/bump-version.sh "$(V)"
