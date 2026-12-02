@@ -70,14 +70,15 @@ help:
 	@echo "make release         refuse unless on a clean, full main with a bumped VERSION, its changelog section and passing tests;"
 	@echo "                     then notarize-check, tag vX.Y.Z, push the tag, publish the release with $(DMG)"
 	@echo "                     and $(APPCAST) in doubleloop-io/downtab, point the Homebrew cask in doubleloop-io/homebrew-tap at it"
-	@echo "make ship V=X.Y.Z    refuse unless on a clean main equal to origin/main with passing tests, ui-e2e and notarize-check;"
+	@echo "make ship V=X.Y.Z    refuse unless on a clean main equal to origin/main, you confirm docs/manual-checklist.md"
+	@echo "                     was run on this build, and test, ui-e2e, ui-integration and notarize-check pass;"
 	@echo "                     then make version, commit and push on main, make release"
 	@echo
 	@echo "Release: 1. add user-facing entries under ## [Unreleased] in CHANGELOG.md while working"
 	@echo "         2. make version V=X.Y.Z, commit on main"
-	@echo "         3. make ui-e2e (manual, needs Accessibility)"
+	@echo "         3. docs/manual-checklist.md, make ui-e2e and make ui-integration (local, need Accessibility)"
 	@echo "         4. make release (from main)"
-	@echo "         or, after 1: make ship V=X.Y.Z (steps 2-4, ui-e2e and notarize-check first)"
+	@echo "         or, after 1: make ship V=X.Y.Z (steps 2-4: asks for the checklist, runs the gates and notarize-check first)"
 
 icon:
 	@scripts/make-icon.sh

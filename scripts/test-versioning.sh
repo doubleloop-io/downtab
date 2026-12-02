@@ -16,7 +16,8 @@ failed() { echo "FAIL: $1"; failures=$((failures + 1)); }
 # `gh api repos/<repo>` prints $GH_PUSH (default true) as the push permission, $GH_TAP_PUSH for the tap. The tap's
 # cask is $ROOT/tap-cask: `gh api` on its contents prints it, raw, or $TAP_BLOB as its blob sha; the PUT logs its
 # arguments to $ROOT/gh-cask-put and exits with $GH_CASK_PUT_EXIT, or writes the decoded content to $ROOT/tap-cask.
-# `make <target>` appends the target to $ROOT/make-calls and exits with $MAKE_TEST_EXIT, $MAKE_UI_E2E_EXIT, $MAKE_NOTARIZE_EXIT or $MAKE_RELEASE_EXIT.
+# `make <target>` appends the target to $ROOT/make-calls and exits with $MAKE_TEST_EXIT, $MAKE_UI_E2E_EXIT,
+# $MAKE_UI_INTEGRATION_EXIT, $MAKE_NOTARIZE_EXIT or $MAKE_RELEASE_EXIT.
 # `security find-identity` lists $SIGNING_IDENTITY (default the release one); `xcrun notarytool` exits with
 # $NOTARY_EXIT. Sparkle's `generate_keys` prints $SPARKLE_KEY (default the test key) or exits with
 # $GENERATE_KEYS_EXIT; `sign_update` prints a fake signature or exits with $SIGN_EXIT, and `--verify` exits with
@@ -53,6 +54,7 @@ cat >"$ROOT/bin/make" <<STUB
 echo "\$1" >>"$ROOT/make-calls"
 case "\$1" in
   ui-e2e) exit "\${MAKE_UI_E2E_EXIT:-0}" ;;
+  ui-integration) exit "\${MAKE_UI_INTEGRATION_EXIT:-0}" ;;
   notarize-check) exit "\${MAKE_NOTARIZE_EXIT:-0}" ;;
   release) exit "\${MAKE_RELEASE_EXIT:-0}" ;;
   *) exit "\${MAKE_TEST_EXIT:-0}" ;;
@@ -101,17 +103,18 @@ new_repo() {
 commit_all() { git add -A && git commit -qm change; }
 
 # expect_refusal <name> <message fragment> <command...>
+# ship reads the manual checklist answer from stdin: $CHECKLIST_ANSWER, yes by default.
 expect_refusal() {
   local name=$1 fragment=$2 output
   shift 2
-  if output=$("$@" 2>&1); then failed "$name: succeeded, expected refusal"; return; fi
+  if output=$("$@" 2>&1 <<<"${CHECKLIST_ANSWER-yes}"); then failed "$name: succeeded, expected refusal"; return; fi
   [[ $output == *"$fragment"* ]] || failed "$name: expected '$fragment', got: $output"
 }
 
 expect_success() {
   local name=$1 output
   shift
-  output=$("$@" 2>&1) || failed "$name: $output"
+  output=$("$@" 2>&1 <<<"${CHECKLIST_ANSWER-yes}") || failed "$name: $output"
 }
 
 # make version refusals
@@ -351,6 +354,13 @@ git clone -q "$origin" "$other" && git -C "$other" commit -q --allow-empty -m el
 expect_refusal "ship behind origin" "differs from origin/main" "$SCRIPTS/ship.sh" 0.2.0
 
 new_shipping_repo
+CHECKLIST_ANSWER=no expect_refusal "ship without the manual checklist" "run docs/manual-checklist.md on a build of" \
+  "$SCRIPTS/ship.sh" 0.2.0
+CHECKLIST_ANSWER=y expect_refusal "ship with an answer other than yes" "run docs/manual-checklist.md" "$SCRIPTS/ship.sh" 0.2.0
+CHECKLIST_ANSWER= expect_refusal "ship with an empty answer" "run docs/manual-checklist.md" "$SCRIPTS/ship.sh" 0.2.0
+expect_untouched "ship without the manual checklist"
+
+new_shipping_repo
 MAKE_TEST_EXIT=1 expect_refusal "ship make test fails" "make test failed" "$SCRIPTS/ship.sh" 0.2.0
 expect_untouched "ship make test fails" "test "
 
@@ -359,8 +369,13 @@ MAKE_UI_E2E_EXIT=1 expect_refusal "ship make ui-e2e fails" "make ui-e2e failed" 
 expect_untouched "ship make ui-e2e fails" "test ui-e2e "
 
 new_shipping_repo
+MAKE_UI_INTEGRATION_EXIT=1 expect_refusal "ship make ui-integration fails" "make ui-integration failed" \
+  "$SCRIPTS/ship.sh" 0.2.0
+expect_untouched "ship make ui-integration fails" "test ui-e2e ui-integration "
+
+new_shipping_repo
 MAKE_NOTARIZE_EXIT=1 expect_refusal "ship notarize-check fails" "make notarize-check failed" "$SCRIPTS/ship.sh" 0.2.0
-expect_untouched "ship notarize-check fails" "test ui-e2e notarize-check "
+expect_untouched "ship notarize-check fails" "test ui-e2e ui-integration notarize-check "
 
 # release preflight: checked by ship before anything runs or changes
 new_shipping_repo
@@ -392,7 +407,7 @@ expect_success "ship" "$SCRIPTS/ship.sh" 0.2.0
 [ "$(git show --name-only --format= HEAD | sort | tr '\n' ' ')" = "CHANGELOG.md VERSION " ] \
   || failed "ship committed: $(git show --name-only --format= HEAD)"
 [ "$(git -C "$origin" rev-parse main)" = "$(git rev-parse HEAD)" ] || failed "ship did not push main"
-[ "$(tr '\n' ' ' <"$ROOT/make-calls")" = "test ui-e2e notarize-check release " ] || failed "ship make calls: $(cat "$ROOT/make-calls")"
+[ "$(tr '\n' ' ' <"$ROOT/make-calls")" = "test ui-e2e ui-integration notarize-check release " ] || failed "ship make calls: $(cat "$ROOT/make-calls")"
 
 if [ "$failures" -gt 0 ]; then echo "versioning: $failures failed"; exit 1; fi
 echo "versioning ok"

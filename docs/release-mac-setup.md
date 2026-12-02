@@ -150,9 +150,9 @@ gh api repos/doubleloop-io/downtab --jq .permissions.push   # true
 
 ## 8. Accessibility
 
-`make ui-e2e` posts synthetic key events, so the terminal needs the Accessibility permission. On this Mac every build
-signs with the Developer ID (no `make setup-signing` needed), so a grant to `make run` also covers the installed
-release.
+`make ui-e2e` and `make ui-integration` post synthetic key events, so the terminal needs the Accessibility
+permission. On this Mac every build signs with the Developer ID (no `make setup-signing` needed), so a grant to
+`make run` also covers the installed release.
 
 1. System Settings → Privacy & Security → Accessibility: enable your terminal app.
 2. `make run`, then enable Downtab in the same list.
@@ -160,7 +160,8 @@ release.
 Verify:
 
 ```sh
-make ui-e2e   # prints ui-e2e ok
+make ui-e2e           # prints ui-e2e ok
+make ui-integration   # prints ui-integration ok
 ```
 
 ## 9. Full check
