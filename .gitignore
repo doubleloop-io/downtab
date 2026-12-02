@@ -26,5 +26,5 @@ xcuserdata/
 *.mobileprovision
 *.provisionprofile
 
-# Held while a run takes the keyboard and the focus (make ui-e2e)
+# Held while a run takes the keyboard and the focus (make ui-e2e, make ui-integration)
 .ui-lock/

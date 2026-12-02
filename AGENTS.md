@@ -8,6 +8,7 @@
 
 - `make test` must pass.
 - If the issue touches the app, `make ui-e2e` must print `ui-e2e ok` (local only: needs the Accessibility permission for the terminal; it takes the keyboard and the focus, and waits its turn when another worktree is running it), then run `docs/manual-checklist.md`.
+- If the issue touches `WindowScanner` or `WindowFocuser`, `make ui-integration` must print `ui-integration ok` (local only, same conditions as `make ui-e2e`).
 
 ## Guardrails
 

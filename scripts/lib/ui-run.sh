@@ -1,4 +1,4 @@
-# Sourced by the checks that take the session's keyboard and focus (`make ui-e2e`). The sourcing script defines `fail`.
+# Sourced by the checks that take the session's keyboard and focus (`make ui-e2e`, `make ui-integration`). The sourcing script defines `fail`.
 
 UI_LOCK_HELD=
 UI_LOCK_PATIENCE_SECONDS=300

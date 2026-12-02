@@ -17,6 +17,13 @@ Before starting: grant Accessibility to the terminal (System Settings › Privac
 1. `make ui-e2e` ends with `ui-e2e ok`. Keep your hands off the keyboard meanwhile: it launches the app with the default shortcuts (yours are neither used nor changed), opens three TextEdit windows of its own, presses ⌥, ⌥Tab, ⌥⇧Tab, `` ⌥` ``, `` ⌥⇧` `` and `Esc` by itself, and checks in the unified log and on those windows what Downtab did. At the end it quits the app, closes its windows and brings back the app that was in front.
 2. Run it in two worktrees at once: the second prints `waiting for the UI run in ...` and starts when the first ends; both end with `ui-e2e ok`.
 
+## UI integration
+
+Before starting: Accessibility granted to the terminal, as for `make ui-e2e`.
+
+1. `make ui-integration` ends with `ui-integration ok`. Hands off meanwhile: it opens three TextEdit windows of its own, minimizes, hides and brings them forward, and opens the Fonts panel. At the end its windows are closed, TextEdit is running (and hidden or not) only as before, and the app that was in front is back in front.
+2. With Accessibility turned off for the terminal, it stops at once with `ui-integration failed: grant the Accessibility permission to this terminal ...`.
+
 ## App launch
 
 1. `make run` ends with a line `designated => identifier "io.doubleloop.downtab" and ...` and `running: ...`. The requirement ends with `certificate leaf[subject.OU] = "49CP6UC6KC"` where the login keychain holds the Developer ID, `certificate leaf = H"..."` elsewhere.

@@ -53,10 +53,17 @@ on run {textEdit, ourPrefix, wasRunning, wasVisible, frontmostBefore}
     tell application "System Events"
         if exists (first process whose bundle identifier is textEdit) then
             tell (first process whose bundle identifier is textEdit)
+                -- A check that failed halfway can leave TextEdit hidden or our windows minimized: both keep the close
+                -- button from closing. The visibility found at the start is restored below.
+                set visible to true
                 -- One at a time: closing a window renumbers the others.
                 repeat 10 times
                     if not (exists (first window whose name starts with ourPrefix)) then exit repeat
                     set ours to first window whose name starts with ourPrefix
+                    if value of attribute "AXMinimized" of ours then
+                        set value of attribute "AXMinimized" of ours to false
+                        delay 0.5
+                    end if
                     click (first button of ours whose subrole is "AXCloseButton")
                     delay 0.2
                 end repeat

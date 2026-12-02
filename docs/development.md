@@ -23,6 +23,7 @@ All commands go through `make` (run it with no target for the list). Prefer it o
 | `make run` | Quits a running instance, bundles, then launches the app. |
 | `make stop` | Quits the running app. |
 | `make ui-e2e` | Bundles, then checks the real app end to end (`scripts/ui-e2e.sh`): see [UI end to end](#ui-end-to-end). |
+| `make ui-integration` | Runs the window adapters against real TextEdit windows (`scripts/ui-integration.sh`): see [UI integration](#ui-integration). |
 
 Release commands (`make notarize-check`, `make version`, `make release`, `make ship`): see [`releasing.md`](releasing.md).
 
@@ -44,6 +45,14 @@ The bundle is signed with the same identity on every build, so the Accessibility
 - Its windows are three temporary files opened in TextEdit (`scripts/lib/textedit-fixture.sh`), recognized by title; any other TextEdit window is left alone. On exit, also after a failure, it closes them, quits TextEdit if it was not running before, and brings back the app that was in front.
 - One run at a time per session: posted keystrokes share the session's input stream, and one Downtab runs per session. A run holds a lock directory, `.ui-lock/` in the main checkout (shared by its worktrees, like `.signing/`), so a run started in another worktree waits for it (`scripts/lib/ui-run.sh`), up to 5 minutes. A killed run's lock is taken over by the next one. `make test` covers the lock (`scripts/test-ui-lock.sh`). The lock covers the run, not `make bundle` before it: two runs in the same worktree would rebuild the app under each other.
 - It quits the Downtab that is running, whichever copy it is, and leaves none running.
+
+## UI integration
+
+`make ui-integration` runs `WindowScanner` and `WindowFocuser` (`Sources/BackgroundAdapters`) against the real macOS, without Downtab running: the tests in `Tests/UIIntegrationTests` check what the scanner reads of TextEdit windows (titles, a minimized window, a hidden app, the Fonts panel as a window of kind `other`) and that the focuser brings the chosen window forward, also restoring a minimized one or unhiding the app.
+
+- Same conditions as `make ui-e2e`: local only, Accessibility permission for the terminal (checked first: without it the run stops at once saying so), screen unlocked, no secure input, the same lock. It takes the focus and posts ⌘T to TextEdit for a few seconds.
+- The script opens the three TextEdit windows of `scripts/lib/textedit-fixture.sh` and passes their title prefix to the tests in `DOWNTAB_TEXTEDIT_FIXTURE_PREFIX`; on exit, also after a failure or a crash, it closes them and leaves TextEdit and the frontmost app as it found them. The tests run one at a time and each starts by showing the windows again.
+- `make test` skips the target (`--skip UIIntegrationTests`); without the environment variable the tests are disabled, so a bare `swift test` never takes the focus.
 
 ## CI
 
