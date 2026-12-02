@@ -9,7 +9,7 @@ To prepare a Mac to release, follow [`release-mac-setup.md`](release-mac-setup.m
 | `make notarize-check` | Release Mac only. Checks the release preflight (see [Distribution](#distribution)), bundles with the Developer ID, packs `Downtab.app` (Restore ⌘Tab inside), `LICENSE` and an `/Applications` link into `build/Downtab.dmg`, signs, notarizes and staples it, then verifies it with `stapler validate` and `spctl` (`Notarized Developer ID`), and signs it for Sparkle into `build/appcast.xml`. Tags and publishes nothing; `make release` runs the same steps. |
 | `make version V=X.Y.Z` | Closes `## [Unreleased]` in `CHANGELOG.md` as `## [X.Y.Z] - <today>` and writes `X.Y.Z` to `VERSION`. Refuses a malformed or non-greater `V`, or an empty `[Unreleased]`. Commits nothing. |
 | `make release` | Refuses unless on `main`, clean, not shallow, `VERSION` greater than every `v*` tag, no tag or public release for it yet, a non-empty changelog section for it, and `make test` passing. Then runs `make notarize-check`, tags `vX.Y.Z`, pushes the tag, publishes the release with `Downtab.dmg` and `appcast.xml` in this repo and points the Homebrew cask at the new DMG (see [Distribution](#distribution)). |
-| `make ship V=X.Y.Z` | Refuses unless `V` is valid and greater than `VERSION` and every `v*` tag, on a clean `main` equal to `origin/main`, the release preflight passes, and `make test`, `make ui-e2e` and `make notarize-check` pass. Then `make version`, commits `VERSION` and `CHANGELOG.md` as `Release vX.Y.Z`, pushes `main` and runs `make release`. |
+| `make ship V=X.Y.Z` | Refuses unless `V` is valid and greater than `VERSION` and every `v*` tag, on a clean `main` equal to `origin/main`, the release preflight passes, you answer `yes` when it asks whether [`manual-checklist.md`](manual-checklist.md) was run on a build of `HEAD`, and `make test`, `make ui-e2e`, `make ui-integration` and `make notarize-check` pass. Then `make version`, commits `VERSION` and `CHANGELOG.md` as `Release vX.Y.Z`, pushes `main` and runs `make release`. |
 
 ## Versioning
 
@@ -21,10 +21,10 @@ To prepare a Mac to release, follow [`release-mac-setup.md`](release-mac-setup.m
 
 1. Add user-facing entries under `## [Unreleased]` in `CHANGELOG.md` while working.
 2. `make version V=X.Y.Z`, commit on `main`.
-3. `make ui-e2e` (manual, needs Accessibility).
+3. Run [`manual-checklist.md`](manual-checklist.md) on this build, then `make ui-e2e` and `make ui-integration` (local, need Accessibility).
 4. `make release` (from `main`).
 
-Or, after step 1, `make ship V=X.Y.Z` runs steps 2–4, `make ui-e2e` and `make notarize-check` first. If it fails after the push, fix the cause and rerun `make release`: notarization can still fail then, but only on a transient error (notary or timestamp outage, network).
+Or, after step 1, `make ship V=X.Y.Z` runs steps 2–4: it asks whether the manual checklist was run on this build, and runs `make ui-e2e`, `make ui-integration` and `make notarize-check` first. If it fails after the push, fix the cause and rerun `make release`: notarization can still fail then, but only on a transient error (notary or timestamp outage, network).
 
 ## Distribution
 

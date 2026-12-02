@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# make ship V=X.Y.Z: checks everything that can fail before changing anything, then bumps, commits and pushes
+# make ship V=X.Y.Z: asks whether the manual checklist was run on this build, checks everything that can fail before
+# changing anything, then bumps, commits and pushes
 # VERSION and CHANGELOG.md on main, then runs make release.
 set -euo pipefail
 source "$(dirname "$0")/lib/version.sh"
@@ -22,10 +23,17 @@ git fetch --quiet origin main || fail "cannot fetch origin main"
   || fail "main differs from origin/main: pull or push first"
 "$(dirname "$0")/release-preflight.sh"
 
+# A question, never a flag: only the person shipping knows whether they ran it, and on which build.
+commit=$(git rev-parse --short HEAD)
+printf 'Did you run docs/manual-checklist.md on a build of %s? Type yes to go on: ' "$commit"
+read -r answer || answer=
+[ "$answer" = yes ] || fail "run docs/manual-checklist.md on a build of $commit first, then make ship again"
+
 make test || fail "make test failed"
 # Before the bump: it only changes the version string, so the code checked end to end and notarized is the released
 # code, and the released build can fail notarization only on a transient error.
 make ui-e2e || fail "make ui-e2e failed"
+make ui-integration || fail "make ui-integration failed"
 make notarize-check || fail "make notarize-check failed"
 
 "$(dirname "$0")/bump-version.sh" "$next" >/dev/null
