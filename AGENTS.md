@@ -6,9 +6,16 @@
 
 ## Before closing an issue
 
-- `make test` must pass.
-- If the issue touches the app, `make ui-e2e` must print `ui-e2e ok` (local only: needs the Accessibility permission for the terminal; it takes the keyboard and the focus, and waits its turn when another worktree is running it), then run `docs/manual-checklist.md`.
-- If the issue touches `WindowScanner` or `WindowFocuser`, `make ui-integration` must print `ui-integration ok` (local only, same conditions as `make ui-e2e`).
+Run every gate the change requires; [`docs/development.md`](docs/development.md#verification-gates) maps each source area to its gates.
+
+| Gate | Where | Required when |
+| --- | --- | --- |
+| `make test` (core, adapters, Downtab shell, boundaries) | CI and local | always |
+| `make ui-e2e` must print `ui-e2e ok` (Downtab driven with real keystrokes) | local | the change touches `Sources/Downtab` or `Sources/BackgroundAdapters` |
+| `make ui-integration` must print `ui-integration ok` (adapters against TextEdit windows) | local | the change touches `Sources/BackgroundAdapters` |
+| `docs/manual-checklist.md` | local, by hand | optional while developing; required before `make ship` |
+
+`ui` here means the behavior of a desktop app, not its appearance. Both local gates need the Accessibility permission for the terminal, take the session's keyboard and focus, and wait their turn when another worktree is running one.
 
 ## Guardrails
 

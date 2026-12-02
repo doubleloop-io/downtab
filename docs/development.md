@@ -1,6 +1,6 @@
 # Development
 
-Before changing behavior read [`principles.md`](principles.md). Decisions: [`adr/`](adr/). Terms: [`GLOSSARY.md`](../GLOSSARY.md). Checks to run by hand on the real app: [`manual-checklist.md`](manual-checklist.md).
+Before changing behavior read [`principles.md`](principles.md). Decisions: [`adr/`](adr/). Terms: [`GLOSSARY.md`](../GLOSSARY.md). Which checks a change needs: [Verification gates](#verification-gates).
 
 ## Requirements
 
@@ -35,6 +35,24 @@ The bundle is signed with the same identity on every build, so the Accessibility
 - Elsewhere, builds sign with the self-signed certificate of `make setup-signing`, plus the `disable-library-validation` entitlement (`App/SelfSigned.entitlements`): a certificate without a Team ID cannot load `Sparkle.framework` otherwise. Deleting `.signing/` (or a fresh clone) creates a new certificate: run `setup-signing` again and re-grant Accessibility. Running a release there too means re-granting at each switch.
 
 `App/Info.plist` holds the bundle metadata (`LSUIElement`, no Dock icon) and Sparkle's settings (Appcast URL, public key, daily automatic checks and installs); no version keys, `make bundle` stamps them.
+
+## Verification gates
+
+Which gates an issue needs before it closes (the rule is in [`AGENTS.md`](../AGENTS.md)) follows from the files its diff touches: run the union of the rows below.
+
+| Files touched | `make test` | `make ui-e2e` | `make ui-integration` |
+| --- | --- | --- | --- |
+| `Sources/SwitcherCore`, `Tests/SwitcherCoreTests` | yes | | |
+| `Sources/Downtab`, `Tests/DowntabTests`, `App/` | yes | yes | |
+| `Sources/BackgroundAdapters`, `Tests/BackgroundAdaptersTests` | yes | yes | yes |
+| `Tests/UIIntegrationTests` | yes | | yes |
+| `Sources/RestoreCommandTab` | yes | | |
+| `scripts/ui-e2e.sh`, `scripts/lib/ui-run.sh` | yes | yes | |
+| `scripts/ui-integration.sh` | yes | | yes |
+| `scripts/lib/textedit-fixture.sh`, `Makefile`, `Package.swift` | yes | yes | yes |
+| any other file in `scripts/` | yes | | |
+
+[`manual-checklist.md`](manual-checklist.md) holds what no gate can check (appearance, two displays, VoiceOver, Updates, Launch at login, the permission flow, the ⌘Tab takeover). It is optional while developing and required before `make ship`, which asks for it. A change to an area it covers is worth running its section by hand before closing, for example `Sources/RestoreCommandTab` and "Native ⌘Tab / ⌘` takeover and Restore ⌘Tab".
 
 ## UI end to end
 
