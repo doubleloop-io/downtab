@@ -93,8 +93,10 @@ public actor WindowScanner {
                 DesktopWindow(
                     id: id.map(WindowID.init),
                     title: AXAttribute.string(of: window, kAXTitleAttribute) ?? "",
-                    role: AXAttribute.string(of: window, kAXRoleAttribute) ?? "",
-                    subrole: AXAttribute.string(of: window, kAXSubroleAttribute),
+                    source: .accessibility(
+                        WindowKind(
+                            accessibilityRole: AXAttribute.string(of: window, kAXRoleAttribute),
+                            subrole: AXAttribute.string(of: window, kAXSubroleAttribute))),
                     spaces: Set(windowSpaces.map(SpaceID.init)),
                     isMinimized: AXAttribute.bool(of: window, kAXMinimizedAttribute),
                     isFullScreen: AXAttribute.bool(of: window, fullScreenAttribute)
@@ -107,7 +109,7 @@ public actor WindowScanner {
             let windowSpaces = PrivateSpaces.spaces(of: id)
             windows.append(
                 DesktopWindow(
-                    id: WindowID(id), title: "", role: nil, subrole: nil,
+                    id: WindowID(id), title: "", source: .windowServerOnly,
                     spaces: Set(windowSpaces.map(SpaceID.init)), isMinimized: false,
                     isFullScreen: !windowSpaces.isDisjoint(with: spaces.fullScreen), size: size
                 ))
@@ -126,4 +128,18 @@ public actor WindowScanner {
     }
 
     private static let fullScreenAttribute = "AXFullScreen"
+}
+
+extension WindowKind {
+    public init(accessibilityRole role: String?, subrole: String?) {
+        guard role == kAXWindowRole else {
+            self = .other
+            return
+        }
+        switch subrole {
+        case kAXStandardWindowSubrole: self = .standard
+        case kAXDialogSubrole: self = .dialog
+        default: self = .other
+        }
+    }
 }

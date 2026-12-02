@@ -14,7 +14,7 @@ private func uniqueID() -> Int32 {
 
 private func window(_ title: String, isMinimized: Bool = false) -> DesktopWindow {
     DesktopWindow(
-        id: WindowID(UInt32(uniqueID())), title: title, role: "AXWindow", subrole: "AXStandardWindow", spaces: [],
+        id: WindowID(UInt32(uniqueID())), title: title, source: .accessibility(.standard), spaces: [],
         isMinimized: isMinimized, isFullScreen: false, size: WindowSize(width: 800, height: 600))
 }
 

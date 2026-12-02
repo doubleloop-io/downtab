@@ -24,8 +24,7 @@ extension DesktopWindow {
         DesktopWindow(
             id: WindowID(UInt32(uniqueID())),
             title: title,
-            role: "AXWindow",
-            subrole: "AXStandardWindow",
+            source: .accessibility(.standard),
             spaces: spaceIDs(spaces),
             isMinimized: isMinimized,
             isFullScreen: isFullScreen,
@@ -35,8 +34,7 @@ extension DesktopWindow {
 
     /// An element Accessibility lists as a window, by default in no known Space.
     static func listed(
-        role: String,
-        subrole: String?,
+        _ kind: WindowKind,
         title: String = "",
         hasID: Bool = true,
         in spaces: Set<UInt64> = [],
@@ -45,8 +43,7 @@ extension DesktopWindow {
         DesktopWindow(
             id: hasID ? WindowID(UInt32(uniqueID())) : nil,
             title: title,
-            role: role,
-            subrole: subrole,
+            source: .accessibility(kind),
             spaces: spaceIDs(spaces),
             isMinimized: isMinimized,
             isFullScreen: false,
@@ -63,8 +60,7 @@ extension DesktopWindow {
         DesktopWindow(
             id: WindowID(UInt32(uniqueID())),
             title: "",
-            role: nil,
-            subrole: nil,
+            source: .windowServerOnly,
             spaces: spaceIDs(spaces),
             isMinimized: false,
             isFullScreen: isFullScreen,

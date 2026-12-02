@@ -46,6 +46,7 @@ imports_outside_the_allowlist() {
 
 report "the Switcher core imports only $CORE_ALLOWED_MODULES: AppKit, AX and private frameworks stay in the adapters" "$(imports_outside_the_allowlist)"
 forbid "the Switcher core loads no private API: private symbols are loaded in Sources/BackgroundAdapters" '@_silgen_name|dlopen|dlsym' "$CORE_DIR"
+forbid "the Switcher core matches no Accessibility roles: WindowScanner maps them to WindowKind" 'AX[A-Za-z]+' "$CORE_DIR"
 forbid "SwitcherController knows nothing of how the Modifier release is detected: it hands the need to KeyboardInput" 'ModifierReleaseTap|ModifierReleaseFallback' Sources/Downtab/SwitcherController.swift
 forbid "KeyboardInput does not know the concrete panel: a window takes Switcher keys by conforming to SwitcherKeyWindow" 'SwitcherPanel' Sources/Downtab/KeyboardInput.swift
 forbid "SwitcherScreen does not read the settings: the Switcher placement is a parameter" 'SettingsStore' Sources/Downtab/SwitcherScreen.swift

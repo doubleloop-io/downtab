@@ -38,13 +38,26 @@ public struct WindowSize: Equatable, Sendable {
     }
 }
 
+/// What Accessibility says a listed element is.
+public enum WindowKind: Equatable, Sendable {
+    case standard
+    case dialog
+    /// Neither of the above: another subrole, an element that is not a window, or one Accessibility says nothing of.
+    case other
+}
+
+/// Who knows the window, which bounds what is known about it.
+public enum WindowSource: Equatable, Sendable {
+    case accessibility(WindowKind)
+    /// Accessibility does not list normal windows of other Spaces: only their id, Spaces and size are known.
+    case windowServerOnly
+}
+
 public struct DesktopWindow: Equatable, Sendable {
     /// Nil when the element is backed by no real window.
     public let id: WindowID?
     public let title: String
-    /// Nil when only the window server knows the window: Accessibility does not list normal windows of other Spaces.
-    public let role: String?
-    public let subrole: String?
+    public let source: WindowSource
     /// Empty when unknown: some windows (Zoom, iTerm2) belong to no Space.
     public let spaces: Set<SpaceID>
     public let isMinimized: Bool
@@ -55,8 +68,7 @@ public struct DesktopWindow: Equatable, Sendable {
     public init(
         id: WindowID?,
         title: String,
-        role: String?,
-        subrole: String?,
+        source: WindowSource,
         spaces: Set<SpaceID>,
         isMinimized: Bool,
         isFullScreen: Bool,
@@ -64,8 +76,7 @@ public struct DesktopWindow: Equatable, Sendable {
     ) {
         self.id = id
         self.title = title
-        self.role = role
-        self.subrole = subrole
+        self.source = source
         self.spaces = spaces
         self.isMinimized = isMinimized
         self.isFullScreen = isFullScreen
