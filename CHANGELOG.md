@@ -4,6 +4,8 @@ User-facing changes to Downtab. Format: [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-03
+
 ### Added
 
 - Install Downtab with Homebrew: `brew install --cask doubleloop-io/tap/downtab`. It still updates itself; `brew uninstall` quits it and turns native ⌘Tab back on.
