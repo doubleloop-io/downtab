@@ -60,7 +60,7 @@ help:
 	@echo "make stop            quit the running app"
 	@echo "make restore         Restore ⌘Tab: turn native ⌘Tab and ⌘\` back on, after a forced kill or a crash"
 	@echo "make restore-status  show whether native ⌘Tab and ⌘\` are on, changing nothing"
-	@echo "make ui-e2e          bundle, launch, post ⌥/⌥Tab/⌥⇧Tab/⌥\`/⌥⇧\`/Esc and check in the unified log and on TextEdit windows"
+	@echo "make ui-e2e          bundle, launch, post ⌥/⌥Tab/⌥⇧Tab/⌥W/⌥⇧W/Esc and check in the unified log and on TextEdit windows"
 	@echo "                     of its own what Downtab did; fails on a crash too. Takes the keyboard and the focus, one run"
 	@echo "                     at a time across worktrees; gate for changes to Sources/Downtab or Sources/BackgroundAdapters"
 	@echo "make ui-integration  run the window adapters (WindowScanner, WindowFocuser) against TextEdit windows of its own,"
