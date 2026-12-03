@@ -10,6 +10,7 @@ import Testing
 private final class FakeShortcutRegistration: ShortcutRegistration {
     private let refusing: Set<Shortcut>
     private(set) var registered: Shortcuts?
+    private(set) var isSuspended = false
 
     init(refusing: Set<Shortcut> = []) {
         self.refusing = refusing
@@ -17,10 +18,13 @@ private final class FakeShortcutRegistration: ShortcutRegistration {
 
     func register(_ shortcuts: Shortcuts) -> Set<Shortcut> {
         registered = shortcuts
+        isSuspended = false
         return refusing.intersection(shortcuts.combinations)
     }
 
-    func suspendShortcuts() {}
+    func suspendShortcuts() {
+        isSuspended = true
+    }
 }
 
 /// Symbolic hot keys in memory, so a test never turns off the native ⌘Tab of this Mac.
@@ -46,7 +50,7 @@ private final class SwitcherShortcutsLog {
     }
 }
 
-/// The Shortcut settings under test, enabled as once the Accessibility permission is granted.
+/// The Shortcut settings under test, enabled unless the Accessibility permission is missing.
 private struct Scenario {
     let registration: FakeShortcutRegistration
     let settings: ShortcutSettings
@@ -54,14 +58,18 @@ private struct Scenario {
 
     var switcherShortcuts: [Shortcuts] { log.told }
 
-    init(store: SettingsStore, refusing: Set<Shortcut> = []) {
+    init(store: SettingsStore, refusing: Set<Shortcut> = [], isPermissionGranted: Bool = true) {
         registration = FakeShortcutRegistration(refusing: refusing)
         settings = ShortcutSettings(
             registration: registration,
             takeover: NativeShortcutTakeover(hotKeys: FakeSymbolicHotKeys()),
             settingsStore: store,
             onChange: { [log] in log.append($0) })
-        settings.enable()
+        if isPermissionGranted {
+            settings.enable()
+        } else {
+            settings.disable()
+        }
     }
 }
 
@@ -127,4 +135,18 @@ private let controlTab = Shortcut(keyCode: kVK_Tab, modifiers: [.control])
     #expect(failures == [.app: .usedBySystem])
     #expect(scenario.switcherShortcuts.allSatisfy { $0 == stored })
     #expect(scenario.registration.registered == stored)
+}
+
+@Test func aShortcutRecordedWithoutThePermissionReachesTheSwitcherWhileTheHotKeysStaySuspended() throws {
+    let temporary = try TemporarySettings()
+    defer { temporary.remove() }
+    let scenario = Scenario(store: try temporary.store(), isPermissionGranted: false)
+
+    let outcome = scenario.settings.record(controlTab, for: .app)
+
+    let recorded = Shortcuts(app: controlTab, window: .defaultWindow)
+    #expect(outcome == .valid)
+    #expect(scenario.switcherShortcuts.last == recorded)
+    #expect(scenario.registration.isSuspended)
+    #expect(try temporary.store().shortcuts() == recorded)
 }
