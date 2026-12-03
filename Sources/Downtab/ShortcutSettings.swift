@@ -2,7 +2,17 @@ import BackgroundAdapters
 import Carbon
 import SwitcherCore
 
-/// Applies shortcut changes from the Preferences: Shortcut rules first, then registration, then the Settings store.
+/// The hot keys that open the Switcher.
+protocol ShortcutRegistration: AnyObject {
+    /// Replaces the registered shortcuts, each with and without ⇧.
+    /// Returns the combinations macOS refused, each shortcut with or without ⇧: another app or the system holds them.
+    func register(_ shortcuts: Shortcuts) -> Set<Shortcut>
+    /// While a shortcut is being recorded, its keys must reach the recorder instead of opening the Switcher.
+    func suspendShortcuts()
+}
+
+/// The single owner of the current shortcuts. Applies shortcut changes from the Preferences: Shortcut rules first,
+/// then registration, then the Settings store.
 final class ShortcutSettings {
     /// Combinations macOS keeps for itself. Shortcuts with ⇧ are left out: the Shortcut rules reject them anyway.
     /// Native ⌘Tab and ⌘` are left out: Downtab turns them off when it takes them over.
@@ -19,20 +29,34 @@ final class ShortcutSettings {
         Shortcut(keyCode: kVK_ANSI_Q, modifiers: [.command, .control]),
     ]
 
-    private let settingsStore = SettingsStore()
-    private let keyboard: KeyboardInput
+    private let registration: any ShortcutRegistration
     private let takeover: NativeShortcutTakeover
-    private(set) var current: Shortcuts
+    private let settingsStore: SettingsStore
+    private let onChange: (Shortcuts) -> Void
+    /// A proposed shortcut is registered on trial and becomes current only once macOS accepts it: `onChange`
+    /// never sees one macOS refused.
+    private(set) var current: Shortcuts {
+        didSet { onChange(current) }
+    }
     /// Current shortcuts macOS refused to register, with or without ⇧: they do not open the Switcher.
     private(set) var failures: [ShortcutSlot: ShortcutRejection] = [:]
     /// Without the Accessibility permission the Switcher cannot detect the Modifier release, so the shortcuts stay
     /// off: a combination is registered only long enough to learn whether macOS accepts it.
     private var isEnabled = false
 
-    init(keyboard: KeyboardInput, takeover: NativeShortcutTakeover) {
-        self.keyboard = keyboard
+    /// `onChange` receives the stored shortcuts at once, then every change.
+    init(
+        registration: any ShortcutRegistration,
+        takeover: NativeShortcutTakeover,
+        settingsStore: SettingsStore = SettingsStore(),
+        onChange: @escaping (Shortcuts) -> Void
+    ) {
+        self.registration = registration
         self.takeover = takeover
+        self.settingsStore = settingsStore
+        self.onChange = onChange
         current = settingsStore.shortcuts()
+        onChange(current)
     }
 
     /// A stored shortcut that fails to register stays stored: the Preferences show the failure.
@@ -50,7 +74,7 @@ final class ShortcutSettings {
     /// before the recorder sees them. The recorder reports every end of recording, so `resumeAfterRecording` hands
     /// them back at once.
     func suspendWhileRecording() {
-        keyboard.suspendShortcuts()
+        registration.suspendShortcuts()
         takeover.turnOff(exactly: Set(NativeShortcut.allCases))
     }
 
@@ -97,8 +121,8 @@ final class ShortcutSettings {
     }
 
     private func register(_ shortcuts: Shortcuts) -> Set<Shortcut> {
-        let refused = keyboard.register(shortcuts)
-        if !isEnabled { keyboard.suspendShortcuts() }
+        let refused = registration.register(shortcuts)
+        if !isEnabled { registration.suspendShortcuts() }
         return refused
     }
 

@@ -4,11 +4,14 @@ import SwitcherCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
-    private let switcher = SwitcherController()
+    private let keyboard = KeyboardInput()
+    private lazy var switcher = SwitcherController(keyboard: keyboard)
     private let permission = PermissionMonitor()
     private let takeover = NativeShortcutTakeover()
     private let terminationSignals = TerminationSignals()
-    private lazy var shortcuts = ShortcutSettings(keyboard: switcher.keyboard, takeover: takeover)
+    private lazy var shortcuts = ShortcutSettings(registration: keyboard, takeover: takeover) { [switcher] in
+        switcher.shortcutsChanged($0)
+    }
     private lazy var preferences = PreferencesWindow(shortcutSettings: shortcuts)
     private let permissionMissingItem = NSMenuItem(
         title: "Accessibility Permission Missing…", action: #selector(openPreferences), keyEquivalent: "")
@@ -35,6 +38,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
         // Native ⌘Tab and ⌘` stay off after Downtab exits unless it turns them back on.
         terminationSignals.install(cleanUp: takeover.restore)
+        // Before the permission and the Preferences: they register the shortcuts and start the event taps, whose
+        // events reach no one until the Switcher has started.
         switcher.start()
         LaunchAtLogin().applyStored()
         permission.start { [weak self] change in self?.apply(change) }
@@ -48,8 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func apply(_ change: PermissionWatch.Change) {
         isGranted = change == .granted
         if isGranted {
-            switcher.keyboard.startEventTaps()
-            switcher.pointer.startEventTaps()
+            switcher.startInputTaps()
             shortcuts.enable()
         } else {
             shortcuts.disable()

@@ -13,18 +13,33 @@ final class SwitcherController {
     private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "switcher")
     /// Chosen at opening: moving the selection never moves the Switcher to another display.
     private var screen: NSScreen?
-    private(set) lazy var keyboard = KeyboardInput { [weak self] event in self?.handle(event) }
-    private(set) lazy var pointer = PointerInput { [weak self] event in self?.handle(event) }
+    private let keyboard: KeyboardInput
+    private lazy var pointer = PointerInput { [weak self] event in self?.handle(event) }
+
+    init(keyboard: KeyboardInput) {
+        self.keyboard = keyboard
+    }
 
     func start() {
         tracker.start()
-        keyboard.start()
+        keyboard.start { [weak self] event in self?.handle(event) }
         pointer.attach(to: panel)
+    }
+
+    /// The Modifier release, the keys taken while open and the clicks outside are detected only once the
+    /// Accessibility permission is granted; calling again is harmless.
+    func startInputTaps() {
+        keyboard.startEventTaps()
+        pointer.startEventTaps()
+    }
+
+    /// Key presses are matched against `shortcuts` from the next event on.
+    func shortcutsChanged(_ shortcuts: Shortcuts) {
+        switcher.shortcuts = shortcuts
     }
 
     private func handle(_ event: SwitcherEvent) {
         let previous = switcher.state
-        switcher.shortcuts = keyboard.shortcuts
         let desktop = tracker.snapshot(freshWindowOrder: mayOpen(previous, event))
         let effect = switcher.handle(event, desktop: desktop)
         if switcher.state != previous {

@@ -41,8 +41,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# The events below assume the default shortcuts: pin them for this launch only, through the volatile argument
-# domain, so the user's own preferences neither break the check nor get overwritten.
+# The events below assume ⌥Tab and ⌥W: pin them for this launch only, through the volatile argument domain, so the
+# user's own preferences neither break the check nor get overwritten. ⌥W is not the default Window shortcut on
+# purpose: a Switcher that never received the pinned shortcuts would ignore it.
 shortcut_arg() { printf '<%s>' "$(printf '{"modifiers":["option"],"keyCode":%d}' "$1" | xxd -p | tr -d '\n')"; }
 crash_reports() { find "$REPORTS" -maxdepth 1 -name "$EXE*" 2>/dev/null | sort; }
 is_running() { pgrep -x "$EXE" >/dev/null; }
@@ -60,7 +61,7 @@ fail_scenario() {
   fail "$SCENARIO: $*"
 }
 
-# post_keys <<'EOF' … EOF: System Events commands. key code 48 = Tab, 50 = `, 53 = Esc.
+# post_keys <<'EOF' … EOF: System Events commands. key code 48 = Tab, 13 = W, 53 = Esc.
 post_keys() {
   { echo 'tell application "System Events"'; cat; echo 'end tell'; } | osascript >/dev/null \
     || fail_scenario "cannot post events: grant the Accessibility permission to this terminal"
@@ -100,7 +101,7 @@ LOG_PID=$!
 sleep 1
 
 start_scenario "launch"
-open "$APP" --args -registerLoginItem NO -SUEnableAutomaticChecks NO -appShortcut "$(shortcut_arg 48)" -windowShortcut "$(shortcut_arg 50)"
+open "$APP" --args -registerLoginItem NO -SUEnableAutomaticChecks NO -appShortcut "$(shortcut_arg 48)" -windowShortcut "$(shortcut_arg 13)"
 # Without the tap the ⌥ events would reach no thread-crossing code, and the check would pass for nothing.
 wait_until logged_more_than 0 "$TAP_STARTED" \
   || fail "modifier release tap not started: is the Accessibility permission granted to Downtab?"
@@ -116,7 +117,7 @@ key up option
 delay 0.2
 key code 48 using {option down, shift down}
 delay 0.5
-key code 50 using {option down, shift down}
+key code 13 using {option down, shift down}
 EOF
 let_log_catch_up
 is_running || fail_scenario "$EXE is no longer running"
@@ -145,12 +146,12 @@ expect_logged 1 "$SHOW_DELAY_ELAPSED"
 expect_logged 0 "$ANY_ACTIVATE"
 expect_logged 0 "$RAISED"
 
-start_scenario "⌥\` brings TextEdit's second window forward"
+start_scenario "⌥W brings TextEdit's second window forward"
 bring_textedit_to_front
 let_log_catch_up
 second_window=$(textedit_fixture_titles | sed -n 2p)
 post_keys <<'EOF'
-key code 50 using option down
+key code 13 using option down
 EOF
 wait_for_log "$RAISED"
 let_log_catch_up
