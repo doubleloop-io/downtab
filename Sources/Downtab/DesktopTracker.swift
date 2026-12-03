@@ -63,18 +63,18 @@ final class DesktopTracker {
         }
     }
 
-    /// `freshWindowOrder` reorders the scanned windows by the window server's current front-to-back order: a
-    /// window switch inside an app raises no event, so the last scan may still list the previous front window
-    /// first (issue #29). Only the order is fresh; everything else about the windows comes from the scan.
-    func snapshot(freshWindowOrder: Bool) -> DesktopSnapshot {
-        let ranks = freshWindowOrder ? measuredWindowRanks() : nil
+    /// Taken to open the Switcher. The scanned windows are reordered by the window server's current front-to-back
+    /// order: a window switch inside an app raises no event, so the last scan may still list the previous front
+    /// window first (issue #29). Only the order is fresh; everything else about the windows comes from the scan.
+    func snapshot() -> DesktopSnapshot {
+        let ranks = measuredWindowRanks()
         let desktopApps = mruOrder.apps.compactMap { id in
             apps[id].map { app in
                 let scanned = scan?.windowsByApp[id] ?? []
                 return DesktopApp(
                     id: id, name: app.name, isRegular: app.process.activationPolicy == .regular,
                     isHidden: app.process.isHidden,
-                    windows: ranks.map { scanned.orderedFrontToBack(onScreenRanks: $0) } ?? scanned,
+                    windows: scanned.orderedFrontToBack(onScreenRanks: ranks),
                     notificationBadge: app.process.bundleIdentifier.flatMap { notificationBadges[$0] })
             }
         }
