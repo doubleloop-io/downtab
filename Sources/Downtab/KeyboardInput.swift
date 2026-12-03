@@ -7,34 +7,33 @@ import os
 /// A window whose key presses belong to the Switcher: the local monitor turns them into Switcher events.
 protocol SwitcherKeyWindow: NSWindow {}
 
-final class KeyboardInput {
+final class KeyboardInput: ShortcutRegistration {
     private static let shortcutSignature = OSType(0x4454_4142)  // "DTAB"
 
-    private let onEvent: (SwitcherEvent) -> Void
+    /// Set by `start(onEvent:)`, not at creation: the Shortcut settings register on this input before the
+    /// controller that receives its events exists. Nothing reaches it earlier, since hot keys and taps begin there.
+    private var onEvent: (SwitcherEvent) -> Void = { _ in }
     private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "keyboard")
     private let modifierRelease = ModifierReleaseTap()
     private let switcherKeys = SwitcherKeyTap()
     private let hotKeyPresses = HotKeyPressHandler()
     private let releaseFallback = NeededTask<Set<ShortcutModifier>>()
-    /// The last shortcuts registered, whether or not macOS accepted them. A Carbon hot key id is the position of
-    /// its combination in `shortcuts.combinations`.
-    private(set) var shortcuts = Shortcuts.defaults
+    /// The last shortcuts registered, whether or not macOS accepted them, also on trial: a Carbon hot key id is the
+    /// position of its combination in `registered.combinations`.
+    private var registered = Shortcuts.defaults
     private var shortcutRefs: [EventHotKeyRef?] = []
     private var keyMonitor: Any?
 
-    init(onEvent: @escaping (SwitcherEvent) -> Void) {
+    /// Shortcuts open the Switcher once registered with `register(_:)`; every Switcher event goes to `onEvent`.
+    func start(onEvent: @escaping (SwitcherEvent) -> Void) {
         self.onEvent = onEvent
-    }
-
-    /// Shortcuts open the Switcher once registered with `register(_:)`.
-    func start() {
         hotKeyPresses.install { [weak self] id in self?.shortcutPressed(id: id) }
         // A local monitor sees keys sent to any of Downtab's windows: the Preferences need theirs.
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, event.window is any SwitcherKeyWindow else { return event }
             // A shortcut key the Carbon hot keys do not hold reaches the Switcher here, such as ⌥` opened with
             // ⌥Tab while the Window shortcut is ⌃`.
-            onEvent(.keyDown(event))
+            self.onEvent(.keyDown(event))
             return nil
         }
     }
@@ -44,7 +43,7 @@ final class KeyboardInput {
     func startEventTaps() {
         modifierRelease.start { [weak self] held in self?.onEvent(.modifiersChanged(held: held)) }
         switcherKeys.start { [weak self] event in self?.onEvent(event) }
-        switcherKeys.setShortcuts(shortcuts)
+        switcherKeys.setShortcuts(registered)
     }
 
     /// While the Switcher is open, Esc reaches it even when another app or the system holds Esc with the Modifier,
@@ -66,19 +65,17 @@ final class KeyboardInput {
     }
 
     private func shortcutPressed(id: UInt32) {
-        let combinations = shortcuts.combinations
+        let combinations = registered.combinations
         guard combinations.indices.contains(Int(id)) else { return }
         onEvent(.keyPressed(combinations[Int(id)]))
         // The tap may report a quick release before Carbon delivers the press, while the Switcher was still closed.
         onEvent(.modifiersChanged(held: ModifierReleaseTap.heldModifiers))
     }
 
-    /// Replaces the registered shortcuts, each with and without ⇧.
-    /// Returns the combinations macOS refused, each shortcut with or without ⇧: another app or the system holds them.
-    @discardableResult
+    /// Also hands the shortcut keys to the key tap, whose repeats it takes while capturing.
     func register(_ shortcuts: Shortcuts) -> Set<Shortcut> {
         suspendShortcuts()
-        self.shortcuts = shortcuts
+        registered = shortcuts
         switcherKeys.setShortcuts(shortcuts)
         var refused: Set<Shortcut> = []
         shortcutRefs = shortcuts.combinations.enumerated().map { index, combination in
@@ -103,7 +100,6 @@ final class KeyboardInput {
         return refused
     }
 
-    /// While a shortcut is being recorded, its keys must reach the recorder instead of opening the Switcher.
     func suspendShortcuts() {
         for ref in shortcutRefs.compactMap(\.self) {
             UnregisterEventHotKey(ref)
