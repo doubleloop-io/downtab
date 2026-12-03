@@ -10,8 +10,9 @@ protocol SwitcherKeyWindow: NSWindow {}
 final class KeyboardInput: ShortcutRegistration {
     private static let shortcutSignature = OSType(0x4454_4142)  // "DTAB"
 
-    /// Set by `start(onEvent:)`, not at creation: the Shortcut settings register on this input before the
-    /// controller that receives its events exists. Nothing reaches it earlier, since hot keys and taps begin there.
+    /// Set by `start(onEvent:)`, not at creation: this input exists before the controller that receives its events.
+    /// Events before `start` are dropped, so `AppDelegate` starts the controller before anything registers
+    /// shortcuts or starts the event taps.
     private var onEvent: (SwitcherEvent) -> Void = { _ in }
     private let logger = Logger(subsystem: "io.doubleloop.downtab", category: "keyboard")
     private let modifierRelease = ModifierReleaseTap()

@@ -38,6 +38,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
         // Native ⌘Tab and ⌘` stay off after Downtab exits unless it turns them back on.
         terminationSignals.install(cleanUp: takeover.restore)
+        // Before the permission and the Preferences: they register the shortcuts and start the event taps, whose
+        // events reach no one until the Switcher has started.
         switcher.start()
         LaunchAtLogin().applyStored()
         permission.start { [weak self] change in self?.apply(change) }
