@@ -286,8 +286,11 @@ public struct Switcher: Sendable {
     }
 
     /// Returns the final effect when the event closes the Switcher, nil while it stays open or closed.
+    /// `desktop` is read only when the event opens the Switcher.
     @discardableResult
-    public mutating func handle(_ event: SwitcherEvent, desktop: DesktopSnapshot) -> FinalEffect? {
+    public mutating func handle(
+        _ event: SwitcherEvent, desktop: @autoclosure () -> DesktopSnapshot
+    ) -> FinalEffect? {
         switch event {
         case .modifiersChanged(let held):
             guard case .open(let displayed) = state, !displayed.modifier.isSubset(of: held) else { return nil }
@@ -332,12 +335,12 @@ public struct Switcher: Sendable {
         return nil
     }
 
-    private mutating func press(_ combination: Shortcut, desktop: DesktopSnapshot) {
+    private mutating func press(_ combination: Shortcut, desktop readDesktop: () -> DesktopSnapshot) {
         guard let press = shortcutPress(of: combination) else { return }
         let step = press.isReversed ? -1 : 1
         switch press.slot {
-        case .app: moveSelection(by: step, desktop: desktop, modifier: press.modifier)
-        case .window: moveWindowSelection(by: step, desktop: desktop, modifier: press.modifier)
+        case .app: moveSelection(by: step, desktop: readDesktop, modifier: press.modifier)
+        case .window: moveWindowSelection(by: step, desktop: readDesktop, modifier: press.modifier)
         }
     }
 
@@ -396,12 +399,15 @@ public struct Switcher: Sendable {
         }
     }
 
-    private mutating func moveSelection(by step: Int, desktop: DesktopSnapshot, modifier: Set<ShortcutModifier>) {
+    private mutating func moveSelection(
+        by step: Int, desktop readDesktop: () -> DesktopSnapshot, modifier: Set<ShortcutModifier>
+    ) {
         switch state {
         case .open(let displayed):
             state = .open(displayed.movingAcrossApps(by: step))
         case .closed:
             // The App row is fixed at opening: it never moves while the Switcher is open.
+            let desktop = readDesktop()
             let appRow = desktop.appRow()
             guard !appRow.isEmpty else { return }
             // Opening starts on the app being left, so the first step lands on the previous app.
@@ -411,12 +417,13 @@ public struct Switcher: Sendable {
     }
 
     private mutating func moveWindowSelection(
-        by step: Int, desktop: DesktopSnapshot, modifier: Set<ShortcutModifier>
+        by step: Int, desktop readDesktop: () -> DesktopSnapshot, modifier: Set<ShortcutModifier>
     ) {
         switch state {
         case .open(let displayed):
             state = .open(displayed.movingWindowSelection(by: step))
         case .closed:
+            let desktop = readDesktop()
             let appRow = desktop.appRow()
             guard let frontmostIndex = appRow.firstIndex(where: { $0.id == desktop.frontmostApp }),
                 appRow[frontmostIndex].windowCountBadge != nil

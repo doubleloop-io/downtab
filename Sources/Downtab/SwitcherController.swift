@@ -40,21 +40,13 @@ final class SwitcherController {
 
     private func handle(_ event: SwitcherEvent) {
         let previous = switcher.state
-        let desktop = tracker.snapshot(freshWindowOrder: mayOpen(previous, event))
-        let effect = switcher.handle(event, desktop: desktop)
+        let effect = switcher.handle(event, desktop: tracker.snapshot())
         if switcher.state != previous {
             apply(switcher.state.needs, frames: render(after: previous))
         }
         if let effect {
             Task { [focuser] in await focuser.perform(effect) }
         }
-    }
-
-    /// Only a shortcut pressed while closed opens. The App row is fixed at opening, so the window server is not
-    /// queried on every keypress while open, nor on every modifier change while closed.
-    private func mayOpen(_ state: SwitcherState, _ event: SwitcherEvent) -> Bool {
-        guard state == .closed, case .keyPressed = event else { return false }
-        return true
     }
 
     /// Returns the frames of the Switcher and its Window list: nil while closed.
