@@ -20,10 +20,15 @@ func whileOpenNoEventReadsTheDesktop(event: SwitcherEvent) {
     switcher.handle(event, desktop: unreadDesktop())
 }
 
-@Test func whileClosedAKeyPressThatIsNoShortcutDoesNotReadTheDesktop() {
+@Test(arguments: [
+    SwitcherEvent.keyPressed(Shortcut(keyCode: KeyCode.tab, modifiers: [])), .modifiersChanged(held: [.option]),
+    .modifierReleased, .keyRepeated(.defaultApp), .downPressed, .upPressed, .leftPressed, .rightPressed,
+    .enterPressed, .escapePressed, .showDelayElapsed, .pointer(.entered(.app(1))), .pointer(.clickedOutside),
+])
+func whileClosedAnEventThatDoesNotOpenDoesNotReadTheDesktop(event: SwitcherEvent) {
     var switcher = Switcher()
 
-    switcher.handle(.keyPressed(Shortcut(keyCode: KeyCode.tab, modifiers: [])), desktop: unreadDesktop())
+    switcher.handle(event, desktop: unreadDesktop())
 
     #expect(switcher.state == .closed)
 }
