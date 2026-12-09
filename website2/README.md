@@ -43,3 +43,4 @@ GitHub: `.github/workflows/ci.yml` controlla lint, tipi e build su ogni pull req
 - Scorrimento nativo (Lenis spento), tenda tra le pagine, preloader, cursore e barra in basso spenti: interruttori in `src/lib/constants.ts`.
 - Video in `public/media/` (versione leggera per il telefono, senza audio); fonti in `CREDITS.txt`.
 - `/privacy` è una bozza tecnica da far rivedere (testo fuori da COPY.md).
+- Parità con la versione statica in `../website3`: `npm run parity` (build statica, poi confronto in Chrome headless di layout ed effetti di scorrimento su desktop e telefono; esce con 1 se trova differenze e mostra le prime). Serve Chrome installato, o `CHROME` con il percorso.
