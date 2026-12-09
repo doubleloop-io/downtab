@@ -1,0 +1,215 @@
+/*
+  Kit dei moduli: token semantici. Come si usano: repertorio/moduli/README.md.
+
+  Questo file DICHIARA i nomi (e crea le classi Tailwind: bg-surface, text-ink, border-line, font-display...).
+  I valori veri non stanno qui:
+  - nel sito li dà la "Mappatura per ruoli" in src/app/globals.css (token semantici → palette del sito).
+  I valori qui sotto sono di riserva, allineati alla palette di DESIGN.md (2026-12-06). Il file va importato dopo "tailwindcss".
+
+  Regola dei blocchi: mai colori o font scritti nel blocco, solo questi nomi.
+*/
+
+@theme {
+  /* Fondi */
+  --color-surface: #ffffff;
+  --color-surface-alt: #f6f6f8;
+  --color-inverse: #17171a;
+  --color-accent: #5e5ce6;
+  --color-accent-alt: #5e5ce6;
+
+  /* Testi: ognuno ha contrasto AA garantito dal brand sul suo fondo */
+  --color-ink: #17171a;
+  --color-ink-muted: #5c5d68;
+  --color-ink-inverse: #ffffff;
+  --color-ink-inverse-muted: #a6a7b2;
+  --color-ink-accent: #ffffff;
+
+  /* Colore firma per testo: 3:1 garantito sul suo fondo, quindi solo testo grande (da 24px) e segni */
+  --color-emph: #5e5ce6;
+  --color-emph-inverse: #5e5ce6;
+
+  /* Filetti */
+  --color-line: #e3e3e8;
+  --color-line-inverse: rgb(255 255 255 / 0.12);
+
+  /* Caratteri: display per i titoli, text per il resto, accent per la parola in corsivo (o espressiva), micro per le etichette */
+  --font-display: ui-sans-serif, system-ui, sans-serif;
+  --font-text: ui-sans-serif, system-ui, sans-serif;
+  --font-accent: ui-serif, Georgia, serif;
+  --font-micro: ui-sans-serif, system-ui, sans-serif;
+
+  /* Curve del brand: la stessa curva esiste in GSAP, la costruisce readKitMotion() in use-kit-motion.ts */
+  --ease-brand: cubic-bezier(0.65, 0.05, 0, 1);
+  --ease-brand-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+  Colori contestuali: seguono la campitura della sezione (data-surface), così un bottone o un filetto
+  sono giusti su qualunque fondo senza che il blocco lo sappia.
+  bg-context (fondo), text-fg, text-fg-muted, text-fg-emph (solo testo grande), border-fg-line.
+*/
+@theme inline {
+  --color-context: var(--kit-bg);
+  --color-fg: var(--kit-fg);
+  --color-fg-muted: var(--kit-fg-muted);
+  --color-fg-emph: var(--kit-fg-emph);
+  --color-fg-line: var(--kit-fg-line);
+}
+
+/* Assi, forme, ritmo e movimento: variabili semplici, i brand (o il sito) le ridefiniscono */
+:root {
+  /* Titoli display */
+  --display-wdth: 100;
+  --display-wght: 700;
+  --display-tracking: -0.02em;
+  --display-case: none;
+  --display-style: normal;
+
+  /* Parola di accento */
+  --accent-style: italic;
+  --accent-wght: 400;
+  --accent-case: none;
+  --accent-tracking: 0em;
+  --accent-variation: normal;
+
+  /* Testo corrente ed etichette */
+  --body-wght: 400;
+  --micro-wght: 500;
+  --micro-tracking: 0.1em;
+  --micro-case: uppercase;
+
+  /* Bottoni (--button-font, se assente, è il carattere di testo) */
+  --button-wght: 600;
+  --button-case: uppercase;
+  --button-tracking: 0.06em;
+
+  /* Forme: un brand può averle a 0. Si usano con rounded-(--radius-m): rounded-s e rounded-l in Tailwind sono i lati */
+  --radius-s: 2px;
+  --radius-m: 8px;
+  --radius-l: 20px;
+  --radius-button: 999px;
+
+  /* Ritmo verticale tra le sezioni */
+  --section-space: clamp(5rem, 3rem + 8vw, 11rem);
+
+  /* Movimento: durate CSS e intensità (tempo moltiplica le durate GSAP, amplitude le distanze) */
+  --duration-brand: 900ms;
+  --duration-brand-fast: 220ms;
+  --motion-tempo: 1;
+  --motion-amplitude: 1;
+}
+
+/* Colori contestuali per campitura. [data-brand] serve solo a un catalogo con più brand di prova: nel sito si ignora */
+:root,
+[data-brand],
+[data-surface="surface"] {
+  --kit-bg: var(--color-surface);
+  --kit-fg: var(--color-ink);
+  --kit-fg-muted: var(--color-ink-muted);
+  --kit-fg-emph: var(--color-emph);
+  --kit-fg-line: var(--color-line);
+}
+
+[data-surface="surface-alt"] {
+  --kit-bg: var(--color-surface-alt);
+  --kit-fg: var(--color-ink);
+  --kit-fg-muted: var(--color-ink-muted);
+  --kit-fg-emph: var(--color-emph);
+  --kit-fg-line: var(--color-line);
+}
+
+[data-surface="inverse"] {
+  --kit-bg: var(--color-inverse);
+  --kit-fg: var(--color-ink-inverse);
+  --kit-fg-muted: var(--color-ink-inverse-muted);
+  --kit-fg-emph: var(--color-emph-inverse);
+  --kit-fg-line: var(--color-line-inverse);
+}
+
+/* Sull'accento tutto il testo è ink-accent: il secondario si distingue per corpo, non per colore */
+[data-surface="accent"] {
+  --kit-bg: var(--color-accent);
+  --kit-fg: var(--color-ink-accent);
+  --kit-fg-muted: var(--color-ink-accent);
+  --kit-fg-emph: var(--color-ink-accent);
+  --kit-fg-line: color-mix(in oklab, var(--color-ink-accent) 30%, transparent);
+}
+
+/*
+  Tipografia del brand. Il tracking dei titoli sta nella scala (--text-title/display/giant--letter-spacing)
+  perché la classe di corpo vince sulle utility come queste.
+*/
+@utility kit-display {
+  font-family: var(--font-display);
+  font-weight: var(--display-wght);
+  font-style: var(--display-style);
+  font-variation-settings: "wdth" var(--display-wdth);
+  text-transform: var(--display-case);
+}
+
+@utility kit-accent {
+  font-family: var(--font-accent);
+  font-style: var(--accent-style);
+  font-weight: var(--accent-wght);
+  font-variation-settings: var(--accent-variation);
+  text-transform: var(--accent-case);
+  letter-spacing: var(--accent-tracking);
+}
+
+@utility kit-text {
+  font-family: var(--font-text);
+  font-weight: var(--body-wght);
+}
+
+/* Etichette: dimensione inclusa */
+@utility kit-micro {
+  font-family: var(--font-micro);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  font-weight: var(--micro-wght);
+  letter-spacing: var(--micro-tracking);
+  text-transform: var(--micro-case);
+}
+
+@utility kit-button {
+  font-family: var(--button-font, var(--font-text));
+  font-weight: var(--button-wght);
+  text-transform: var(--button-case);
+  letter-spacing: var(--button-tracking);
+  border-radius: var(--radius-button);
+}
+
+/* Sezione: fondo e testo della sua campitura, spazio verticale del brand */
+@utility kit-section {
+  background-color: var(--kit-bg);
+  color: var(--kit-fg);
+}
+
+@utility kit-section-space {
+  padding-block: var(--section-space);
+}
+
+/*
+  Anello di focus da tastiera: il colore del testo della campitura, che contrasta sempre con il fondo.
+  L'accento del sito (regola globale) su alcune campiture coincide con il fondo e sparisce.
+  In base, così le classi outline-* dei singoli blocchi restano libere di cambiarlo.
+*/
+@layer base {
+  [data-brand] :focus-visible,
+  [data-surface] :focus-visible {
+    outline-color: var(--kit-fg);
+  }
+}
+
+/*
+  Movimento ridotto scelto nel sito (<html data-motion="ridotto">, per esempio dal blocco ingresso/soglia):
+  come prefers-reduced-motion, transizioni e animazioni CSS spente. "none", non una durata brevissima:
+  altrimenti il JS legge le misure vecchie. Il movimento GSAP dei blocchi lo spegne useKitMotion.
+*/
+:root[data-motion="ridotto"] *,
+:root[data-motion="ridotto"] *::before,
+:root[data-motion="ridotto"] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}

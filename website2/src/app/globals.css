@@ -1,0 +1,653 @@
+@import "tailwindcss";
+@import "../components/kit/kit-tokens.css";
+
+/*
+  Token del sito da DESIGN.md (approvato il 2026-12-04). Documentati in TOKENS.md.
+  Stessi valori in BRAND_COLORS di lib/site.ts. Un colore che non è qui non entra nel codice.
+*/
+@theme {
+  --color-carta: #ffffff;
+  --color-nebbia: #f6f6f8;
+  --color-inchiostro: #17171a;
+  --color-notte: #232328;
+  --color-grafite: #5c5d68;
+  --color-argento: #a6a7b2;
+  --color-linea: #e3e3e8;
+  --color-indaco: #5e5ce6;
+  /* Aggiunte del 2026-12-04 (DESIGN.md): fondo a riposo delle card con ombra, icone della sezione scura */
+  /* Ricavati dalla palette: card a riposo = nebbia al 44% su carta, indaco chiaro = indaco al 70% verso carta (valori in TOKENS.md) */
+  --color-card-riposo: color-mix(in srgb, var(--color-nebbia) 44%, var(--color-carta));
+  --color-indaco-chiaro: color-mix(in srgb, var(--color-indaco) 70%, var(--color-carta));
+
+  /* Ombra delle card (alignui.com, DESIGN.md): il filo di 1 px è dentro l'ombra */
+  --shadow-card:
+    0 1px 1px 0.5px rgba(41, 41, 41, 0.04), 0 3px 3px -1.5px rgba(41, 41, 41, 0.02),
+    0 6px 6px -3px rgba(41, 41, 41, 0.04), 0 12px 12px -6px rgba(41, 41, 41, 0.04),
+    0 24px 24px -12px rgba(41, 41, 41, 0.04), 0 48px 48px -24px rgba(41, 41, 41, 0.04),
+    0 0 0 1px rgba(41, 41, 41, 0.04), inset 0 -1px 1px -0.5px rgba(51, 51, 51, 0.06);
+
+  /*
+    Scala dei testi di DESIGN.md: valori del telefono (375 px) e del desktop (1440 px),
+    in mezzo scalano in modo continuo. Body e lead in cqi come nella coppia C01.
+  */
+  --text-micro: clamp(0.6875rem, 0.644rem + 0.188vw, 0.8125rem);
+  --text-micro--line-height: 1.3;
+  --text-micro--letter-spacing: 0.12em;
+  --text-code: clamp(0.8125rem, 0.791rem + 0.094vw, 0.875rem);
+  --text-code--line-height: 1.5;
+  --text-code--letter-spacing: 0.06em;
+  --text-small: clamp(0.8125rem, 0.791rem + 0.094vw, 0.875rem);
+  --text-small--line-height: 1.5;
+  --text-body: clamp(0.875rem, 0.75rem + 0.45cqi, 1.0625rem);
+  --text-body--line-height: 1.625;
+  /* Risposte delle Domande: 16 px sul telefono, 18 px su desktop */
+  --text-answer: clamp(1rem, 0.956rem + 0.188vw, 1.125rem);
+  --text-answer--line-height: 1.625;
+  --text-box: clamp(1rem, 0.978rem + 0.094vw, 1.0625rem);
+  --text-box--line-height: 1.4;
+  --text-invite: clamp(0.8125rem, 0.747rem + 0.282vw, 1rem);
+  --text-invite--line-height: 1.3;
+  --text-button: 0.9375rem;
+  --text-button--line-height: 1;
+  --text-lead: clamp(1.0625rem, 0.8rem + 1.1cqi, 1.5rem);
+  --text-lead--line-height: 1.375;
+  --text-key: clamp(1.625rem, 1.317rem + 1.315vw, 2.5rem);
+  --text-key--line-height: 1.15;
+  --text-key--letter-spacing: -0.03em;
+  --text-title: clamp(2rem, 1.472rem + 2.254vw, 3.5rem);
+  --text-title--line-height: 0.96;
+  --text-title--letter-spacing: -0.05em;
+  /* Nome nel footer: 24 vw sul telefono, 22 vw da 768 px (media query sotto) */
+  --text-giant: 24vw;
+  --text-giant--line-height: 0.85;
+  --text-giant--letter-spacing: -0.05em;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-brand: cubic-bezier(0.65, 0.05, 0, 1);
+}
+
+/* Caratteri: coppia C01 (Geist e Geist Mono), caricati in layout.tsx con next/font */
+@theme inline {
+  --font-sans: var(--font-grotesk), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: var(--font-grotesk), "Helvetica Neue", Arial, sans-serif;
+  --font-text: var(--font-grotesk), "Helvetica Neue", Arial, sans-serif;
+  --font-micro: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  /* Il modulo M08 usa l'accento per i numeri: qui è il monospazio, l'accento delle parole è solo il colore */
+  --font-accent: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/*
+  MAPPATURA PER RUOLI (moduli del repertorio). Contrasti misurati in DESIGN.md (minimi tra parentesi):
+  ink/surface 17,9 (4,5) · ink/surface-alt 16,6 · ink-muted/surface 6,5 · ink-muted/surface-alt 6,0
+  ink-inverse/inverse 17,9 · ink-inverse-muted/inverse 7,5 · emph (indaco) su carta 5,1, su nebbia 4,7
+  emph-inverse (indaco) su inchiostro 3,5: solo testo grande.
+*/
+@theme {
+  --color-surface: var(--color-carta);
+  --color-surface-alt: var(--color-nebbia);
+  --color-inverse: var(--color-inchiostro);
+  --color-accent: var(--color-indaco);
+  --color-accent-alt: var(--color-indaco);
+  --color-ink: var(--color-inchiostro);
+  --color-ink-muted: var(--color-grafite);
+  --color-ink-inverse: var(--color-carta);
+  --color-ink-inverse-muted: var(--color-argento);
+  --color-ink-accent: var(--color-carta);
+  --color-emph: var(--color-indaco);
+  --color-emph-inverse: var(--color-indaco);
+  --color-line: var(--color-linea);
+  --color-line-inverse: rgb(255 255 255 / 0.12);
+  --ease-brand-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --duration-fast: 200ms;
+  --duration-base: 450ms;
+  --duration-slow: 900ms;
+  --duration-reveal: 1400ms;
+
+  /* Geist non ha l'asse larghezza (C01) */
+  --display-weight: 500;
+  --display-variation: normal;
+  --body-variation: normal;
+
+  --display-wdth: 100;
+  --display-wght: 500;
+  --display-tracking: -0.05em;
+  --display-case: none;
+  --display-style: normal;
+  --accent-style: normal;
+  --accent-wght: 500;
+  --accent-case: none;
+  --accent-tracking: 0.06em;
+  --accent-variation: normal;
+  --body-wght: 400;
+  --micro-wght: 500;
+  --micro-tracking: 0.12em;
+  --micro-case: uppercase;
+  --button-wght: 500;
+  --button-case: none;
+  --button-tracking: 0;
+  /* Raggi di DESIGN.md: capsule e campo del comando 6, box e video 16, pulsanti a pillola */
+  --radius-s: 6px;
+  --radius-m: 6px;
+  --radius-l: 16px;
+  --radius-button: 999px;
+  /* Spazio tra le sezioni: 96 px sul telefono, 160 px su desktop */
+  --section-space: clamp(6rem, 4.591rem + 6.009vw, 10rem);
+  --duration-brand: 600ms;
+  --duration-brand-fast: 200ms;
+  --motion-tempo: 1;
+  --motion-amplitude: 1;
+
+  /* Margini laterali: 24 telefono, 48 tablet, 96 desktop. Contenuto al massimo 1200 px */
+  --margin: 1.5rem;
+  --gutter: 1rem;
+  --content-max: 75rem;
+  /* Pillola della nav: 16 px dall'alto, alta 56 px */
+  --nav-height: 5.5rem;
+  --cta-bar-height: 0rem;
+  color-scheme: light;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --margin: 3rem;
+    --gutter: 1rem;
+    --text-giant: 22vw;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --margin: 6rem;
+  }
+}
+
+@utility type-display {
+  font-family: var(--font-sans);
+  font-weight: var(--display-weight);
+  font-variation-settings: var(--display-variation);
+}
+
+/* Etichette: Geist Mono 500, maiuscolo spaziato */
+@utility type-micro {
+  font-family: var(--font-micro);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: var(--text-micro--letter-spacing);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+/* Codice, versione e tasti: Geist Mono 500 */
+@utility type-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: var(--text-code--line-height);
+  letter-spacing: var(--text-code--letter-spacing);
+  font-weight: 500;
+}
+
+/* Contenitore del contenuto: 1200 px dentro i margini laterali; i corpi in cqi leggono la sua larghezza */
+@utility wrap {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--margin));
+  margin-inline: auto;
+  padding-inline: var(--margin);
+  container-type: inline-size;
+}
+
+@utility site-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: var(--margin);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+@utility site-x {
+  padding-inline: var(--margin);
+}
+
+@utility section-space {
+  padding-block: var(--section-space);
+}
+
+@layer base {
+  html {
+    /* Il colore oltre i bordi nel rimbalzo di Safari: in fondo c'è il footer scuro */
+    background-color: var(--color-inchiostro);
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-inchiostro);
+    background-color: var(--color-carta);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Le ancore arrivano sotto la pillola della nav */
+  [id] {
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-indaco);
+    color: var(--color-carta);
+  }
+
+  /* Focus in indaco ("attivo"), DESIGN.md; sulle campiture il kit lo porta al colore del testo */
+  :focus-visible {
+    outline: 2px solid var(--color-indaco);
+    outline-offset: 3px;
+  }
+}
+
+/* Focus sulla campitura scura: l'indaco a 3,5:1 regge per un contorno, il testo carta di più */
+[data-surface="inchiostro"] :focus-visible {
+  outline-color: var(--color-carta);
+}
+
+.js [data-reveal] {
+  visibility: hidden;
+}
+
+[data-preloader] {
+  display: none;
+}
+
+.is-preloading [data-preloader] {
+  display: flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js [data-reveal] {
+    visibility: visible;
+  }
+
+  *,
+  *::before,
+  *::after {
+    /* none e non 0.01ms: una transizione brevissima fa leggere a JS le misure vecchie */
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Colori contestuali per campitura: i moduli del kit li leggono */
+[data-surface="carta"] {
+  --kit-bg: var(--color-carta);
+  --kit-fg: var(--color-ink);
+  --kit-fg-muted: var(--color-ink-muted);
+  --kit-fg-emph: var(--color-emph);
+  --kit-fg-line: var(--color-line);
+}
+
+[data-surface="nebbia"] {
+  --kit-bg: var(--color-nebbia);
+  --kit-fg: var(--color-ink);
+  --kit-fg-muted: var(--color-ink-muted);
+  --kit-fg-emph: var(--color-emph);
+  --kit-fg-line: var(--color-line);
+}
+
+[data-surface="inchiostro"] {
+  --kit-bg: var(--color-inchiostro);
+  --kit-fg: var(--color-ink-inverse);
+  --kit-fg-muted: var(--color-ink-inverse-muted);
+  --kit-fg-emph: var(--color-emph-inverse);
+  --kit-fg-line: var(--color-line-inverse);
+}
+
+/*
+  Capsula di un tasto (DESIGN.md): fondo nebbia, bordo linea, raggio 6, Geist Mono.
+  Sulla sezione scura: fondo notte, bordo carta al 12%.
+*/
+.keycap {
+  display: inline-flex;
+  min-width: 2em;
+  align-items: center;
+  justify-content: center;
+  padding: 0.125em 0.5em;
+  border: 1px solid var(--color-linea);
+  border-radius: 6px;
+  background-color: var(--color-nebbia);
+  color: var(--color-inchiostro);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+[data-surface="nebbia"] .keycap {
+  background-color: var(--color-carta);
+}
+
+[data-surface="inchiostro"] .keycap {
+  border-color: rgb(255 255 255 / 0.12);
+  background-color: var(--color-notte);
+  color: var(--color-carta);
+}
+
+/* Invito (link secondari): Geist 500, sottolineato da un filo del colore del testo, freccia dopo */
+.invite {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+  font-size: var(--text-invite);
+  line-height: var(--text-invite--line-height);
+  font-weight: 500;
+  transition: color var(--duration-fast) ease;
+}
+
+.invite-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.invite:hover {
+  color: var(--color-indaco);
+}
+
+[data-surface="inchiostro"] .invite:hover {
+  color: var(--color-carta);
+}
+
+[data-surface="inchiostro"] .invite:hover .invite-label {
+  text-decoration-thickness: 2px;
+}
+
+/*
+  Funzioni, effetto 20 Scorrimento nativo (solo CSS): il filetto del gruppo si traccia da sinistra,
+  i box salgono di poco quando entrano. Solo trasformazioni: il testo non parte mai trasparente (DIREZIONE.md, regola 2).
+  Fuori dal supporto o con movimento ridotto: tutto fermo e al suo posto.
+*/
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .feature-rule {
+      transform-origin: left center;
+      animation: feature-draw both;
+      animation-timing-function: cubic-bezier(0.65, 0.05, 0, 1);
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .feature-box {
+      --rise: 2rem;
+      animation: feature-rise both;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    @media (max-width: 767px) {
+      .feature-box {
+        --rise: 1rem;
+      }
+    }
+  }
+}
+
+@keyframes feature-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes feature-rise {
+  from {
+    transform: translateY(var(--rise));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Terzo passo del Gesto: la parola "release" in capsula come gli altri tasti, colore e carattere di prima */
+.keycap-word {
+  color: var(--color-grafite);
+}
+
+/* Accento grave: in Geist Mono è un segno minuscolo, la capsula sembrava vuota. Più grande e un filo più spesso */
+.key-grave {
+  display: inline-block;
+  font-size: 1.6em;
+  line-height: 1;
+  height: 0.6em;
+  transform: translateY(0.14em);
+  -webkit-text-stroke: 0.03em currentColor;
+}
+
+/* Capsula dentro il testo corrente: più piccola, non allarga l'interlinea */
+.keycap-inline {
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  font-size: 0.82em;
+  line-height: 1.35;
+}
+
+/* Titolo d'apertura (C01): 9,4 cqi, sotto i 672 px di blocco 12,7 cqi, minimo 40 px */
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: max(2.5rem, 9.4cqi);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+}
+
+@container (max-width: 671px) {
+  .hero-title {
+    font-size: max(2.5rem, 12.7cqi);
+  }
+}
+
+/* Pulsante principale: pillola indaco, testo carta (5,1:1). Al passaggio inchiostro */
+.btn-primary {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0 1.5rem;
+  background-color: var(--color-indaco);
+  color: var(--color-carta);
+  font-size: var(--text-button);
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-inchiostro);
+}
+
+.btn-primary-sm {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .btn-primary-sm {
+    padding: 0 1.125rem;
+  }
+}
+
+/*
+  Capsula ↓ dell'apertura: un tasto disegnato con lo spessore sotto (bordo inferiore più alto).
+  Premuta: scende di 2 px e diventa indaco. Con movimento ridotto cambia solo colore.
+*/
+.hero-key {
+  display: inline-flex;
+  width: 3.25rem;
+  height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-linea);
+  border-bottom-width: 4px;
+  border-radius: 6px;
+  background-color: var(--color-nebbia);
+  color: var(--color-inchiostro);
+  font-family: var(--font-mono);
+  font-size: 1.375rem;
+  font-weight: 500;
+  transition:
+    transform 120ms var(--ease-out-quart),
+    border-bottom-width 120ms var(--ease-out-quart),
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.hero-key-link:hover .hero-key {
+  border-color: var(--color-indaco);
+}
+
+[data-pressed="true"] .hero-key {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+  border-color: var(--color-indaco);
+  background-color: var(--color-indaco);
+  color: var(--color-carta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pressed="true"] .hero-key {
+    transform: none;
+    border-bottom-width: 4px;
+  }
+}
+
+/*
+  Fondo della pillola della nav: carta all'85% con la sfocatura dietro (DESIGN.md).
+  Dove la sfocatura non c'è, carta al 94%: il testo che scorre sotto non si legge.
+*/
+.nav-pill {
+  background-color: color-mix(in srgb, var(--color-carta) 94%, transparent);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-pill {
+    background-color: color-mix(in srgb, var(--color-carta) 85%, transparent);
+  }
+}
+
+/* Menu del telefono: comparsa breve, nient'altro */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menu-panel {
+  animation: menu-in 180ms var(--ease-out-quart) both;
+}
+
+/*
+  Simboli dei modificatori (⌘ ⌥ ⇧ ⌃): Geist Mono da Google Fonts non li serve (fuori dai sottoinsiemi latin),
+  e il ripiego monospazio li disegna minuscoli. Si prendono dal carattere di sistema, un po' più grandi.
+  ↓ e ` invece sono in Geist Mono.
+*/
+.key-symbol {
+  font-family: system-ui, -apple-system, "Segoe UI Symbol", sans-serif;
+  font-size: 1.2em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/*
+  Card con l'ombra (Gesto e Installazione): a riposo un filo più scure della carta, al passaggio del mouse
+  diventano carta in 200 ms. Solo con un puntatore vero; con movimento ridotto il cambio è istantaneo.
+*/
+.card-soft {
+  background-color: var(--color-card-riposo);
+  box-shadow: var(--shadow-card);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-soft {
+    transition: background-color var(--duration-fast) ease;
+  }
+
+  .card-soft:hover {
+    background-color: var(--color-carta);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-soft {
+    transition: none;
+  }
+}
+
+/*
+  Trama dell'apertura (firecrawl.dev): quadretti da 112 px, linee di 1 px color linea al 70%, ferma.
+  La maschera la toglie dietro al testo (centro) e la sfuma verso i bordi.
+*/
+.hero-grid {
+  --grid-line: color-mix(in srgb, var(--color-linea) 70%, transparent);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 112px 112px;
+  background-position: center center;
+  /* Due maschere intersecate: la prima sfuma verso i bordi, la seconda svuota il centro dove sta il testo */
+  -webkit-mask-image:
+    radial-gradient(ellipse 60% 70% at 50% 50%, #000 45%, transparent 100%),
+    radial-gradient(ellipse 46% 32% at 50% 52%, transparent 72%, #000 100%);
+  mask-image:
+    radial-gradient(ellipse 60% 70% at 50% 50%, #000 45%, transparent 100%),
+    radial-gradient(ellipse 46% 32% at 50% 52%, transparent 72%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Telefono: il testo occupa quasi tutta la larghezza, il vuoto centrale si allarga */
+@media (max-width: 767px) {
+  .hero-grid {
+    -webkit-mask-image:
+      radial-gradient(ellipse 60% 70% at 50% 50%, #000 45%, transparent 100%),
+      radial-gradient(ellipse 64% 34% at 50% 52%, transparent 72%, #000 100%);
+    mask-image:
+      radial-gradient(ellipse 60% 70% at 50% 50%, #000 45%, transparent 100%),
+      radial-gradient(ellipse 64% 34% at 50% 52%, transparent 72%, #000 100%);
+  }
+}

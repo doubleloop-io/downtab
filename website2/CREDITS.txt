@@ -1,0 +1,6 @@
+Crediti degli asset di Downtab (sito)
+
+- public/downtab-icon.svg, src/app/icon.svg: icona dell'app Downtab, di doubleloop. Copiata da downtab/App/Icon/icon-512.svg (repository di sola lettura), senza ritocchi. 2026-12-04.
+- public/media/downtab-demo.mp4 (1600 px, senza audio, 537 KB) e public/media/downtab-demo-mobile.mp4 (960 px, senza audio, 233 KB): video dimostrativo di doubleloop (riferimenti/downtab-demo.mp4, 17,4 s, 1860x1072, già senza traccia audio), ricodificati con ffmpeg (H.264, crf 24 e 26, faststart). 2026-12-04.
+- public/media/downtab-demo-cover.jpg: copertina del video di doubleloop (downtab/website/downtab-demo-cover.jpg), ridotta a 1600 px. 2026-12-04.
+- Caratteri Geist e Geist Mono (Vercel), SIL Open Font License 1.1, da Google Fonts tramite next/font (serviti dal sito).
