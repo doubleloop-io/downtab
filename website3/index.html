@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<title>Downtab, the ⌘Tab you know, one level deeper</title>
+<meta name="description" content="A free, open source app switcher for Mac. It works like ⌘Tab, and ↓ takes you to a single window of an app. macOS 15 or later, Apple silicon.">
+<link rel="canonical" href="https://downtab.doubleloop.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Downtab">
+<meta property="og:title" content="Downtab, the ⌘Tab you know, one level deeper">
+<meta property="og:description" content="A free, open source app switcher for Mac. It works like ⌘Tab, and ↓ takes you to a single window of an app. macOS 15 or later, Apple silicon.">
+<meta property="og:url" content="https://downtab.doubleloop.io/">
+<meta property="og:image" content="https://downtab.doubleloop.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Downtab, the ⌘Tab you know, one level deeper">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="downtab-icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="main.js" defer></script>
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://downtab.doubleloop.io/#app",
+    "name": "Downtab",
+    "description": "A free, open source app switcher for Mac. It works like ⌘Tab, and ↓ takes you to a single window of an app. macOS 15 or later, Apple silicon.",
+    "url": "https://downtab.doubleloop.io",
+    "image": "https://downtab.doubleloop.io/og-image.png",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "macOS 15 Sequoia or later, Apple silicon",
+    "softwareVersion": "DOWNTAB_VERSION",
+    "downloadUrl": "https://github.com/doubleloop-io/downtab/releases/latest/download/Downtab.dmg",
+    "isAccessibleForFree": true,
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "author": {
+      "@type": "Organization",
+      "name": "doubleloop",
+      "url": "https://doubleloop.io"
+    },
+    "sameAs": [
+      "https://github.com/doubleloop-io/downtab"
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Which permissions does Downtab need?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Accessibility, and nothing else. Downtab uses it to tell when you let go of the modifier keys, so without it the shortcuts do nothing. It never asks for Screen Recording, because it shows window titles instead of thumbnails."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Downtab send any data?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It goes online once a day to check for updates, against the release feed on GitHub. Nothing about your apps or windows leaves your Mac, and the code is public if you want to check."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do updates work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Downtab checks for a new version every day, downloads it in the background and installs it when you quit. A dot on the menu bar icon tells you one is ready; choose Restart to Update to install it right away. Installed with Homebrew? Same thing, Downtab handles its own updates."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it run on Intel Macs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Downtab needs a Mac with Apple silicon and macOS 15 Sequoia or later."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "I already use AltTab. How is Downtab different?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In Downtab the app row behaves like ⌘Tab, with the same gesture, the same order and one icon per app. Windows are a second level you open with ↓, listed by title."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I uninstall it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Quit Downtab from the menu bar icon, which turns the native ⌘Tab back on, then move it from Applications to the Trash. With Homebrew, run brew uninstall --cask downtab instead, and add --zap to remove its preferences too. In both cases, remove Downtab yourself from Login Items and from Privacy & Security › Accessibility in System Settings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Downtab doesn’t react, but Accessibility is on",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Updated from 0.4.x or earlier? That permission doesn’t carry over to the notarized app. Reset it, relaunch Downtab and grant Accessibility again. tccutil reset Accessibility io.doubleloop.downtab If an older Downtab entry is still in System Settings › Privacy & Security › Accessibility, remove it with the − button."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "⌘Tab stopped working",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "This only happens if you set ⌘Tab or ⌘` as a Downtab shortcut. The defaults, ⌥Tab and ⌥`, never touch them. After a crash or a forced quit the native ones can stay off. Open Downtab and quit it from the menu bar, and they come back on. If Downtab doesn’t start, run this in Terminal. /Applications/Downtab.app/Contents/MacOS/RestoreCommandTab Add --status to see whether the native shortcuts are on. /Applications/Downtab.app/Contents/MacOS/RestoreCommandTab --status"
+        }
+      }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<header class="site-nav" data-nav>
+  <a href="#content" class="skip-link">Skip to content</a>
+  <div class="nav-bar">
+    <div class="nav-inner">
+      <div class="nav-pill">
+        <a href="#" class="nav-brand">
+          <img src="downtab-icon.svg" alt="" width="32" height="32">
+          <span>Downtab</span>
+        </a>
+        <nav aria-label="Main" class="nav-links"><ul><li><a href="#how-it-works">How it works</a></li><li><a href="#features">Features</a></li><li><a href="#install">Install</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+        <div class="nav-actions">
+          <a href="https://github.com/doubleloop-io/downtab/releases/latest/download/Downtab.dmg" class="btn-primary btn-primary-sm">Download for Mac</a>
+          <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span>Menu</span></button>
+        </div>
+      </div>
+      <div id="menu-mobile" class="menu-panel" hidden>
+        <nav aria-label="Menu"><ul><li><a href="#how-it-works">How it works</a></li><li><a href="#features">Features</a></li><li><a href="#install">Install</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
+      </div>
+    </div>
+  </div>
+</header>
+<div id="site-content" data-inert-with-menu>
+<main id="content" tabindex="-1">
+<section data-surface="carta" aria-labelledby="hero-title" class="hero">
+  <div aria-hidden="true" class="hero-grid"></div>
+  <div class="wrap hero-inner">
+    <img src="downtab-icon.svg" alt="" width="96" height="96" class="hero-icon">
+    <h1 id="hero-title" class="hero-title">The ⌘Tab you know.<br>One level deeper.</h1>
+    <p class="hero-lead">A free app switcher for Mac that works like ⌘Tab, then lets you drop down to a single window.<br>All from the keyboard.</p>
+    <div class="hero-actions">
+      <a href="https://github.com/doubleloop-io/downtab/releases/latest/download/Downtab.dmg" class="btn-primary">Download for Mac</a>
+      <a href="https://github.com/doubleloop-io/downtab" target="_blank" rel="noopener noreferrer" class="invite"><span class="invite-label">View source on GitHub</span><span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="hero-meta">Free and open source · macOS 15 Sequoia or later · Apple silicon only · <span class="type-code nowrap">DOWNTAB_VERSION</span></p>
+    <a href="#how-it-works" class="hero-key-link" aria-label="Press ↓ to see how it works" data-pressed="false">
+      <span aria-hidden="true" class="hero-key">↓</span>
+      <span aria-hidden="true" class="type-micro hero-key-hint"><span class="desktop-only">Press ↓</span><span class="mobile-only">See how it works</span></span>
+    </a>
+  </div>
+</section>
+<section id="how-it-works" data-surface="nebbia" aria-labelledby="gesture-title" class="section">
+  <div class="wrap">
+    <h2 id="gesture-title" class="phrase">⌘Tab brings forward <span class="accent">every window</span> of an app at once, and gives you no way to pick just one. Downtab adds <span class="accent">one more step</span>.</h2>
+    <div class="video-slot">
+      <div class="video-frame">
+        <video muted loop playsinline preload="none" poster="media/downtab-demo-cover.jpg" width="1600" height="922"
+          data-src-desktop="media/downtab-demo.mp4" data-src-mobile="media/downtab-demo-mobile.mp4"
+          aria-label="Downtab demo. Holding ⌥, Tab moves to an editor, ↓ opens its list of windows, and releasing ⌥ brings up only the one selected."></video>
+        <button type="button" class="video-toggle" aria-label="Play video">
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="icon-play"><path d="M5 3l8 5-8 5z"/></svg>
+          <svg aria-hidden="true" viewBox="0 0 16 16" class="icon-pause"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>
+        </button>
+      </div>
+    </div>
+    <ol class="steps">
+      <li class="card-soft step"><p aria-hidden="true" class="step-keys"><kbd class="keys"><kbd class="keycap"><span class="key-symbol">⌥</span></kbd></kbd><kbd class="keys"><kbd class="keycap">Tab</kbd></kbd></p><p class="step-text">Hold <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌥</span></kbd></kbd></span> and press Tab to reach the app.</p></li>
+      <li class="card-soft step"><p aria-hidden="true" class="step-keys"><kbd class="keys"><kbd class="keycap">↓</kbd></kbd></p><p class="step-text">Press <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline">↓</kbd></kbd></span> to list its windows by title, and <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline">↓</kbd></kbd></span> again to move down.</p></li>
+      <li class="card-soft step"><p aria-hidden="true" class="step-keys"><span class="keycap keycap-word">release</span></p><p class="step-text">Let go of <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌥</span></kbd></kbd>.</span> Only that window comes forward.</p></li>
+    </ol>
+    <p class="gesture-note">Downtab starts on ⌥Tab, so ⌘Tab stays as it is. Want it on ⌘Tab? <a href="#your-way" class="text-link">Set it in Preferences</a></p>
+  </div>
+</section>
+<section id="features" data-surface="carta" aria-labelledby="features-title" class="section">
+  <div class="wrap">
+    <h2 id="features-title" class="section-title">Nothing to relearn. One level more.</h2>
+    <div id="same" class="feature-group">
+      <span aria-hidden="true" class="feature-rule"></span>
+      <p class="type-micro group-label">Same as <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd><kbd class="keycap keycap-inline">Tab</kbd></kbd></span></p>
+      <h3 class="phrase">Your hands already know it. <span class="accent">Same gesture, same order.</span></h3>
+      <ul class="feature-list feature-list-two">
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/></svg></span><h4>Most recent first</h4><p>Hold <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌥</span></kbd></kbd></span> and press Tab. Apps line up in the order you last used them, exactly as in the native switcher.</p></li>
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M232,144a64.07,64.07,0,0,1-64,64H80a8,8,0,0,1,0-16h88a48,48,0,0,0,0-96H51.31l34.35,34.34a8,8,0,0,1-11.32,11.32l-48-48a8,8,0,0,1,0-11.32l48-48A8,8,0,0,1,85.66,45.66L51.31,80H168A64.07,64.07,0,0,1,232,144Z"/></svg></span><h4>Quick press</h4><p>Tap <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌥</span></kbd><kbd class="keycap keycap-inline">Tab</kbd></kbd></span> and let go to jump back to the previous app, without the switcher appearing.</p></li>
+      </ul>
+    </div>
+    <div id="windows" class="feature-group">
+      <span aria-hidden="true" class="feature-rule"></span>
+      <p class="type-micro group-label">The window level</p>
+      <h3 class="phrase">Below each app, <span class="accent">its windows</span>, by title.</h3>
+      <ul class="feature-list feature-list-wrap">
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM80,84A12,12,0,1,1,68,72,12,12,0,0,1,80,84Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,120,84Z"/></svg></span><h4><span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline">↓</kbd></kbd></span> to a window</h4><p>On an app with two or more windows, <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline">↓</kbd></kbd></span> opens the list. Pick one and it comes forward alone.</p></li>
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"/></svg></span><h4>Window shortcut</h4><p><span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌥</span></kbd><kbd class="keycap keycap-inline"><span class="key-grave">`</span></kbd></kbd></span> opens the switcher on the app you are in, with its windows already listed. Press <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-grave">`</span></kbd></kbd></span> to move on, <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⇧</span></kbd><kbd class="keycap keycap-inline"><span class="key-grave">`</span></kbd></kbd></span> to go back.</p></li>
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"/></svg></span><h4>Window count</h4><p>A small number on the icon shows which apps have more than one window open.</p></li>
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/></svg></span><h4>Minimized and hidden</h4><p>Marked in the list. Pick one and it comes back.</p></li>
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></svg></span><h4>Current Space only</h4><p>Only windows on the Spaces you are looking at, on every display. Downtab never moves you to another Space.</p></li>
+      </ul>
+    </div>
+    <div id="your-way" class="feature-group">
+      <span aria-hidden="true" class="feature-rule"></span>
+      <p class="type-micro group-label">Your way</p>
+      <h3 class="phrase">Change the keys. <span class="accent">Choose the screen.</span></h3>
+      <ul class="feature-list feature-list-featured">
+          <li class="feature-box feature-box-wide"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"/></svg></span><h4>Your own shortcuts</h4><p>Click a field in Preferences and type the new combination. Any key works with <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd></kbd>,</span> <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌥</span></kbd></kbd></span> or <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌃</span></kbd></kbd>.</span> <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⇧</span></kbd></kbd></span> stays free for going back, and Restore Defaults puts everything back.</p><dl class="shortcuts"><div class="shortcut"><dt>App shortcut</dt><dd><kbd class="keys"><kbd class="keycap"><span class="key-symbol">⌥</span></kbd><kbd class="keycap">Tab</kbd></kbd><span class="nowrap">· back</span><kbd class="keys"><kbd class="keycap"><span class="key-symbol">⌥</span></kbd><kbd class="keycap"><span class="key-symbol">⇧</span></kbd><kbd class="keycap">Tab</kbd></kbd></dd></div><div class="shortcut"><dt>Window shortcut</dt><dd><kbd class="keys"><kbd class="keycap"><span class="key-symbol">⌥</span></kbd><kbd class="keycap"><span class="key-grave">`</span></kbd></kbd><span class="nowrap">· back</span><kbd class="keys"><kbd class="keycap"><span class="key-symbol">⌥</span></kbd><kbd class="keycap"><span class="key-symbol">⇧</span></kbd><kbd class="keycap"><span class="key-grave">`</span></kbd></kbd></dd></div></dl></li>
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M180,144H160V112h20a36,36,0,1,0-36-36V96H112V76a36,36,0,1,0-36,36H96v32H76a36,36,0,1,0,36,36V160h32v20a36,36,0,1,0,36-36ZM160,76a20,20,0,1,1,20,20H160ZM56,76a20,20,0,0,1,40,0V96H76A20,20,0,0,1,56,76ZM96,180a20,20,0,1,1-20-20H96Zm16-68h32v32H112Zm68,88a20,20,0,0,1-20-20V160h20a20,20,0,0,1,0,40Z"/></svg></span><h4>Take over <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd><kbd class="keycap keycap-inline">Tab</kbd></kbd></span></h4><p>Want Downtab on <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd><kbd class="keycap keycap-inline">Tab</kbd></kbd></span> or <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd><kbd class="keycap keycap-inline"><span class="key-grave">`</span></kbd></kbd>?</span> Record it as a shortcut. Downtab turns the native one off while it runs and back on when you quit.</p></li>
+          <li class="feature-box"><span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z"/></svg></span><h4>The screen you want</h4><p>Open the switcher on the display under the pointer, the one with the menu bar, or the one with the focused window.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section data-surface="inchiostro" aria-labelledby="private-title" class="section">
+  <div class="wrap">
+    <p class="type-micro group-label">Light and private</p>
+    <h3 id="private-title" class="phrase">Titles only. <span class="accent">One permission.</span> Nothing sent.</h3>
+    <ul class="feature-list feature-list-featured">
+      <li class="feature-box"><span class="icon-tile icon-tile-dark" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M87.24,52.59a8,8,0,0,0-14.48,0l-64,136a8,8,0,1,0,14.48,6.81L39.9,160h80.2l16.66,35.4a8,8,0,1,0,14.48-6.81ZM47.43,144,80,74.79,112.57,144ZM200,96c-12.76,0-22.73,3.47-29.63,10.32a8,8,0,0,0,11.26,11.36c3.8-3.77,10-5.68,18.37-5.68,13.23,0,24,9,24,20v3.22A42.76,42.76,0,0,0,200,128c-22.06,0-40,16.15-40,36s17.94,36,40,36a42.73,42.73,0,0,0,24-7.25,8,8,0,0,0,16-.75V132C240,112.15,222.06,96,200,96Zm0,88c-13.23,0-24-9-24-20s10.77-20,24-20,24,9,24,20S213.23,184,200,184Z"/></svg></span><h4>Titles, no thumbnails</h4><p>Windows are listed by name. The list stays easy to read with many windows open, and there is no capture lag.</p></li>
+      <li class="feature-box"><span class="icon-tile icon-tile-dark" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg></span><h4>Accessibility only</h4><p>The only permission Downtab asks for. Screen Recording isn’t one of them.</p></li>
+      <li class="feature-box"><span class="icon-tile icon-tile-dark" aria-hidden="true"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor"><path d="M232,168h-8V72a24,24,0,0,0-24-24H56A24,24,0,0,0,32,72v96H24a8,8,0,0,0-8,8v16a24,24,0,0,0,24,24H216a24,24,0,0,0,24-24V176A8,8,0,0,0,232,168ZM48,72a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8v96H48ZM224,192a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8v-8H224ZM152,88a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h32A8,8,0,0,1,152,88Z"/></svg></span><h4>Stays on your Mac</h4><p>The only network request is the daily update check. Nothing about your apps or windows is sent anywhere.</p></li>
+    </ul>
+  </div>
+</section>
+<section id="install" data-surface="nebbia" aria-labelledby="install-title" class="section">
+  <div class="wrap">
+    <h2 id="install-title" class="section-title">Get Downtab</h2>
+    <div class="install-options">
+      <div class="card-soft install-card install-card-dmg">
+        <p>Download the .dmg, open it and drag Downtab to Applications. On first launch it walks you through the Accessibility permission.</p>
+        <a href="https://github.com/doubleloop-io/downtab/releases/latest/download/Downtab.dmg" class="btn-primary">Download for Mac</a>
+      </div>
+      <div class="card-soft install-card">
+        <p id="homebrew-label" class="type-micro">Or with Homebrew</p>
+        <div class="copy-command"><code aria-labelledby="homebrew-label">brew install --cask doubleloop-io/tap/downtab</code><button type="button" class="copy-button" data-copy="brew install --cask doubleloop-io/tap/downtab"><span aria-live="polite">Copy</span></button></div>
+      </div>
+    </div>
+    <p class="install-note">Either way, Downtab updates itself. Signed and notarized by Apple.</p>
+    <p class="install-meta">
+      <span>macOS 15 Sequoia or later</span><span aria-hidden="true">·</span>
+      <span>Apple silicon only</span><span aria-hidden="true">·</span>
+      <span>Version <span class="type-code">DOWNTAB_VERSION</span></span><span aria-hidden="true">·</span>
+      <a href="https://github.com/doubleloop-io/downtab/releases/latest" target="_blank" rel="noopener noreferrer" class="invite"><span class="invite-label">Release notes</span><span aria-hidden="true">↗</span></a>
+    </p>
+  </div>
+</section>
+<section id="faq" data-surface="carta" aria-labelledby="faq-title" class="section faq">
+  <div class="wrap">
+    <h2 id="faq-title" class="section-title">Questions</h2>
+    <div class="faq-group">
+      <h3 class="type-micro faq-label">Before you install</h3>
+      <ul>
+        <li>
+          <span class="faq-rule" aria-hidden="true" style="--i:0"></span>
+          <div class="faq-row" style="--i:0">
+            <h3><button type="button" id="faq-q1" class="faq-question" aria-expanded="false" aria-controls="faq-a1">
+              <span class="type-micro faq-number">01</span>
+              <span class="faq-text">Which permissions does Downtab need?</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+            </button></h3>
+            <div id="faq-a1" role="region" aria-labelledby="faq-q1" class="faq-panel">
+              <div class="faq-panel-inner"><div class="faq-answer-grid"><div class="faq-answer"><p>Accessibility, and nothing else. Downtab uses it to tell when you let go of the modifier keys, so without it the shortcuts do nothing. It never asks for Screen Recording, because it shows window titles instead of thumbnails.</p></div></div></div>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="faq-rule" aria-hidden="true" style="--i:1"></span>
+          <div class="faq-row" style="--i:1">
+            <h3><button type="button" id="faq-q2" class="faq-question" aria-expanded="false" aria-controls="faq-a2">
+              <span class="type-micro faq-number">02</span>
+              <span class="faq-text">Does Downtab send any data?</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+            </button></h3>
+            <div id="faq-a2" role="region" aria-labelledby="faq-q2" class="faq-panel">
+              <div class="faq-panel-inner"><div class="faq-answer-grid"><div class="faq-answer"><p>No. It goes online once a day to check for updates, against the release feed on GitHub. Nothing about your apps or windows leaves your Mac, and the code is public if you want to check.</p></div></div></div>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="faq-rule" aria-hidden="true" style="--i:2"></span>
+          <div class="faq-row" style="--i:2">
+            <h3><button type="button" id="faq-q3" class="faq-question" aria-expanded="false" aria-controls="faq-a3">
+              <span class="type-micro faq-number">03</span>
+              <span class="faq-text">How do updates work?</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+            </button></h3>
+            <div id="faq-a3" role="region" aria-labelledby="faq-q3" class="faq-panel">
+              <div class="faq-panel-inner"><div class="faq-answer-grid"><div class="faq-answer"><p>Downtab checks for a new version every day, downloads it in the background and installs it when you quit. A dot on the menu bar icon tells you one is ready; choose Restart to Update to install it right away. Installed with Homebrew? Same thing, Downtab handles its own updates.</p></div></div></div>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="faq-rule" aria-hidden="true" style="--i:3"></span>
+          <div class="faq-row" style="--i:3">
+            <h3><button type="button" id="faq-q4" class="faq-question" aria-expanded="false" aria-controls="faq-a4">
+              <span class="type-micro faq-number">04</span>
+              <span class="faq-text">Does it run on Intel Macs?</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+            </button></h3>
+            <div id="faq-a4" role="region" aria-labelledby="faq-q4" class="faq-panel">
+              <div class="faq-panel-inner"><div class="faq-answer-grid"><div class="faq-answer"><p>No. Downtab needs a Mac with Apple silicon and macOS 15 Sequoia or later.</p></div></div></div>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="faq-rule" aria-hidden="true" style="--i:4"></span>
+          <div class="faq-row" style="--i:4">
+            <h3><button type="button" id="faq-q5" class="faq-question" aria-expanded="false" aria-controls="faq-a5">
+              <span class="type-micro faq-number">05</span>
+              <span class="faq-text">I already use AltTab. How is Downtab different?</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+            </button></h3>
+            <div id="faq-a5" role="region" aria-labelledby="faq-q5" class="faq-panel">
+              <div class="faq-panel-inner"><div class="faq-answer-grid"><div class="faq-answer"><p>In Downtab the app row behaves like <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd><kbd class="keycap keycap-inline">Tab</kbd></kbd>,</span> with the same gesture, the same order and one icon per app. Windows are a second level you open with <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline">↓</kbd></kbd>,</span> listed by title.</p></div></div></div>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="faq-rule" aria-hidden="true" style="--i:5"></span>
+          <div class="faq-row" style="--i:5">
+            <h3><button type="button" id="faq-q6" class="faq-question" aria-expanded="false" aria-controls="faq-a6">
+              <span class="type-micro faq-number">06</span>
+              <span class="faq-text">How do I uninstall it?</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+            </button></h3>
+            <div id="faq-a6" role="region" aria-labelledby="faq-q6" class="faq-panel">
+              <div class="faq-panel-inner"><div class="faq-answer-grid"><div class="faq-answer"><p>Quit Downtab from the menu bar icon, which turns the native <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd><kbd class="keycap keycap-inline">Tab</kbd></kbd></span> back on, then move it from Applications to the Trash. With Homebrew, run <code class="code-inline">brew uninstall --cask downtab</code> instead, and add <code class="code-inline">--zap</code> to remove its preferences too. In both cases, remove Downtab yourself from Login Items and from Privacy &amp; Security › Accessibility in System Settings.</p></div></div></div>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <span class="faq-rule faq-rule-end" aria-hidden="true" style="--i:6"></span>
+    </div>
+    <div class="faq-group">
+      <h3 class="type-micro faq-label">Troubleshooting</h3>
+      <ul>
+        <li>
+          <span class="faq-rule" aria-hidden="true" style="--i:7"></span>
+          <div class="faq-row" style="--i:6">
+            <h3><button type="button" id="faq-q7" class="faq-question" aria-expanded="false" aria-controls="faq-a7">
+              <span class="type-micro faq-number">07</span>
+              <span class="faq-text">Downtab doesn’t react, but Accessibility is on</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+            </button></h3>
+            <div id="faq-a7" role="region" aria-labelledby="faq-q7" class="faq-panel">
+              <div class="faq-panel-inner"><div class="faq-answer-grid"><div class="faq-answer"><p>Updated from 0.4.x or earlier? That permission doesn’t carry over to the notarized app. Reset it, relaunch Downtab and grant Accessibility again.</p><div class="copy-command"><code>tccutil reset Accessibility io.doubleloop.downtab</code><button type="button" class="copy-button" data-copy="tccutil reset Accessibility io.doubleloop.downtab"><span aria-live="polite">Copy</span></button></div><p>If an older Downtab entry is still in System Settings › Privacy &amp; Security › Accessibility, remove it with the − button.</p></div></div></div>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="faq-rule" aria-hidden="true" style="--i:8"></span>
+          <div class="faq-row" style="--i:7">
+            <h3><button type="button" id="faq-q8" class="faq-question" aria-expanded="false" aria-controls="faq-a8">
+              <span class="type-micro faq-number">08</span>
+              <span class="faq-text">⌘Tab stopped working</span>
+              <span class="faq-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></span>
+            </button></h3>
+            <div id="faq-a8" role="region" aria-labelledby="faq-q8" class="faq-panel">
+              <div class="faq-panel-inner"><div class="faq-answer-grid"><div class="faq-answer"><p>This only happens if you set <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd><kbd class="keycap keycap-inline">Tab</kbd></kbd></span> or <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌘</span></kbd><kbd class="keycap keycap-inline"><span class="key-grave">`</span></kbd></kbd></span> as a Downtab shortcut. The defaults, <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌥</span></kbd><kbd class="keycap keycap-inline">Tab</kbd></kbd></span> and <span class="nowrap"><kbd class="keys-inline"><kbd class="keycap keycap-inline"><span class="key-symbol">⌥</span></kbd><kbd class="keycap keycap-inline"><span class="key-grave">`</span></kbd></kbd>,</span> never touch them. After a crash or a forced quit the native ones can stay off. Open Downtab and quit it from the menu bar, and they come back on. If Downtab doesn’t start, run this in Terminal.</p><div class="copy-command"><code>/Applications/Downtab.app/Contents/MacOS/RestoreCommandTab</code><button type="button" class="copy-button" data-copy="/Applications/Downtab.app/Contents/MacOS/RestoreCommandTab"><span aria-live="polite">Copy</span></button></div><p>Add <code class="code-inline">--status</code> to see whether the native shortcuts are on.</p><div class="copy-command"><code>/Applications/Downtab.app/Contents/MacOS/RestoreCommandTab --status</code><button type="button" class="copy-button" data-copy="/Applications/Downtab.app/Contents/MacOS/RestoreCommandTab --status"><span aria-live="polite">Copy</span></button></div></div></div></div>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <span class="faq-rule faq-rule-end" aria-hidden="true" style="--i:9"></span>
+    </div>
+  </div>
+</section>
+</main>
+<div class="footer-slot" data-footer-slot>
+  <footer data-surface="inchiostro" aria-labelledby="footer-name" class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="downtab-icon.svg" alt="" width="48" height="48">
+          <p>Made by doubleloop. Free software under the GPLv3.</p>
+        </div>
+        <ul class="footer-links"><li><a href="https://github.com/doubleloop-io/downtab" target="_blank" rel="noopener noreferrer" class="invite"><span class="invite-label">Source on GitHub</span><span aria-hidden="true">↗</span></a></li><li><a href="https://github.com/doubleloop-io/downtab/releases" target="_blank" rel="noopener noreferrer" class="invite"><span class="invite-label">All releases</span><span aria-hidden="true">↗</span></a></li><li><a href="https://doubleloop.io" target="_blank" rel="noopener noreferrer" class="invite"><span class="invite-label">doubleloop</span><span aria-hidden="true">↗</span></a></li></ul>
+      </div>
+      <div>
+        <div class="footer-name-clip">
+          <h2 id="footer-name" class="footer-name">Downtab</h2>
+        </div>
+        <div class="footer-bottom"><p>© 2026 doubleloop</p></div>
+      </div>
+    </div>
+  </footer>
+</div>
+</div>
+</body>
+</html>
